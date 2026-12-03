@@ -1,6 +1,6 @@
 /**
  * Shared settings/licenses row panel. Mirrors the production Compose
- * SettingPanel/LicensePanel: 8dp-rounded #07110B panel with a 1dp #294F35
+ * SettingPanel/LicensePanel: 8dp-rounded #141B29 panel with a 1dp #1F293D
  * border, 14dp padding, bold title + 13sp dim subtitle, and either a custom
  * trailing element or (when clickable) a terminal-green chevron. A disabled
  * clickable row stays in place, dimmed, and ignores presses.
@@ -38,7 +38,10 @@ export function SettingPanel({
       {trailing != null ? (
         <View style={styles.trailing}>{trailing}</View>
       ) : onPress != null ? (
-        <Text style={styles.chevron} accessibilityLabel={s.openContentDescription}>
+        <Text
+          style={styles.chevron}
+          accessibilityLabel={s.openContentDescription}
+        >
           ›
         </Text>
       ) : null}

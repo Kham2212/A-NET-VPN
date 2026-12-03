@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-ru/strings.xml`; missing keys fall back to English. */
 export const ru: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: 'ПОДКЛЮЧИТЬ',
   actionDisconnect: 'ОТКЛЮЧИТЬ',
   readyLog: 'готово. нажмите «подключить», чтобы пройти через ретранслятор.',
@@ -31,9 +31,25 @@ export const ru: Partial<Strings> = {
   statusFailed: 'Ошибка',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: 'Главная',
+  tabHome: 'VPN',
   tabSettings: 'Настройки',
-  tabAbout: 'О нас',
+  tabAbout: 'О приложении',
+  tabStats: 'Статистика',
+  actionQuickConnect: 'Быстрое подключение',
+  actionDisconnectClean: 'Отключить',
+  statusProtected: 'ЗАЩИЩЕНО',
+  statusUnprotected: 'НЕ ЗАЩИЩЕНО',
+  connectedToLabel: 'Подключено к',
+  quickAccessTitle: 'Быстрый доступ',
+  quickAccessSubtitle: 'Реле',
+  autoRelayTitle: 'Автовыбор оптимального реле',
+  autoRelaySubtitle: 'Самый быстрый доступный сервер',
+  statsTitle: 'Статистика',
+  statsSession: 'Сеанс',
+  statsRelay: 'Реле',
+  statsLocation: 'Расположение',
+  statsRelaysOnline: 'Реле онлайн',
+  statsNoActiveSession: 'Нет активного сеанса',
   aboutTitle: 'О нас',
   relayAuto: 'автовыбор реле',
   widgetStatusDisconnected: 'Не\nподключено',
@@ -97,8 +113,7 @@ export const ru: Partial<Strings> = {
   shareAppStoreTitle: 'Поделиться OpenRung',
   shareAppStoreSubtitle:
     'Отправьте ссылку на App Store, чтобы другие могли установить OpenRung.',
-  shareAppStoreMessage:
-    'Скачайте OpenRung в App Store:',
+  shareAppStoreMessage: 'Скачайте OpenRung в App Store:',
   shareAppStoreErrorTitle: 'Не удалось поделиться OpenRung',
   shareAppStoreErrorBody:
     'Не удалось поделиться ссылкой на App Store. Попробуйте ещё раз.',
@@ -180,21 +195,28 @@ export const ru: Partial<Strings> = {
   // Desktop client only: the local proxy rows in Settings (DesktopProxySection).
   desktopProxyHeader: 'Локальный прокси',
   desktopProxyEndpointTitle: 'Адрес',
-  desktopProxyEndpointConnected: (endpoint: string) => `${endpoint} · доступен сейчас`,
-  desktopProxyEndpointIdle: (endpoint: string) => `${endpoint} · доступен после подключения`,
+  desktopProxyEndpointConnected: (endpoint: string) =>
+    `${endpoint} · доступен сейчас`,
+  desktopProxyEndpointIdle: (endpoint: string) =>
+    `${endpoint} · доступен после подключения`,
   desktopProxyPreparing: 'Подготовка адреса локального прокси…',
   desktopProxyPersistenceTitle: 'Постоянство адреса',
   desktopShellIntegrationTitle: 'Интеграция с оболочкой',
   desktopShellEnableTitle: 'Включить в этой оболочке',
-  desktopShellEnableSubtitle: 'Сохраняет существующие значения прокси и их отсутствие.',
-  desktopShellEnableRequiresConnection: 'Сначала подключите OpenRung, затем включайте в этой оболочке.',
+  desktopShellEnableSubtitle:
+    'Сохраняет существующие значения прокси и их отсутствие.',
+  desktopShellEnableRequiresConnection:
+    'Сначала подключите OpenRung, затем включайте в этой оболочке.',
   desktopShellRestoreTitle: 'Восстановить эту оболочку',
-  desktopShellRestoreSubtitle: 'Выполните после отключения, сбоя, выхода или аварийного завершения.',
+  desktopShellRestoreSubtitle:
+    'Выполните после отключения, сбоя, выхода или аварийного завершения.',
   desktopTunModeTitle: 'Режим TUN',
   desktopTunModeSubtitleOff:
     'Выключен. Через OpenRung идут только приложения, использующие системный прокси.',
-  desktopTunModeSubtitleOn: 'Включён. Весь трафик этого устройства идёт через OpenRung.',
-  desktopTunModeRestartNote: 'При включении OpenRung перезапустится с правами администратора.',
+  desktopTunModeSubtitleOn:
+    'Включён. Весь трафик этого устройства идёт через OpenRung.',
+  desktopTunModeRestartNote:
+    'При включении OpenRung перезапустится с правами администратора.',
   desktopTunModeRequiresDisconnect: 'Отключитесь, чтобы сменить режим.',
   actionCopy: 'Копировать',
   actionCopied: 'Скопировано',

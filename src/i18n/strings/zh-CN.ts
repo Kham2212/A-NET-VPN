@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-zh-rCN/strings.xml`; missing keys fall back to English. */
 export const zhCN: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: '连接',
   actionDisconnect: '断开连接',
   readyLog: '就绪。点按"连接"即可通过中继路由。',
@@ -30,15 +30,30 @@ export const zhCN: Partial<Strings> = {
   statusFailed: '失败',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: '首页',
+  tabHome: 'VPN',
   tabSettings: '设置',
-  tabAbout: '关于我们',
+  tabAbout: '关于',
+  tabStats: '统计',
+  actionQuickConnect: '快速连接',
+  actionDisconnectClean: '断开连接',
+  statusProtected: '已保护',
+  statusUnprotected: '未保护',
+  connectedToLabel: '已连接到',
+  quickAccessTitle: '快速访问',
+  quickAccessSubtitle: '中继',
+  autoRelayTitle: '自动选择最佳中继',
+  autoRelaySubtitle: '最快的可用服务器',
+  statsTitle: '统计',
+  statsSession: '会话',
+  statsRelay: '中继',
+  statsLocation: '位置',
+  statsRelaysOnline: '在线中继',
+  statsNoActiveSession: '无活动会话',
   aboutTitle: '关于我们',
   relayAuto: '自动选择中继',
   widgetStatusDisconnected: '未连接',
   widgetName: '快速连接',
-  widgetDescription:
-    '从主屏幕连接到自动选择的中继。',
+  widgetDescription: '从主屏幕连接到自动选择的中继。',
   relayClassOfficial: '官方',
   relayClassVolunteer: '志愿',
   settingsGeneralHeader: '常规',
@@ -95,13 +110,10 @@ export const zhCN: Partial<Strings> = {
   shareApkSplitInstallError:
     '此版本由多个 APK 文件安装，无法安全分享。请安装 OpenRung 独立 APK 后使用离线分享。',
   shareAppStoreTitle: '分享 OpenRung',
-  shareAppStoreSubtitle:
-    '发送 App Store 链接，供他人安装 OpenRung。',
-  shareAppStoreMessage:
-    '在 App Store 获取 OpenRung：',
+  shareAppStoreSubtitle: '发送 App Store 链接，供他人安装 OpenRung。',
+  shareAppStoreMessage: '在 App Store 获取 OpenRung：',
   shareAppStoreErrorTitle: '无法分享 OpenRung',
-  shareAppStoreErrorBody:
-    '无法分享 App Store 链接。请重试。',
+  shareAppStoreErrorBody: '无法分享 App Store 链接。请重试。',
 
   // Home tagline and about screen.
   homeTagline: '中继网络',
@@ -175,7 +187,8 @@ export const zhCN: Partial<Strings> = {
   desktopShellIntegrationTitle: 'Shell 集成',
   desktopShellEnableTitle: '在此 Shell 中启用',
   desktopShellEnableSubtitle: '保留现有的代理设置和未设置状态。',
-  desktopShellEnableRequiresConnection: '请先连接 OpenRung，再在此 Shell 中启用。',
+  desktopShellEnableRequiresConnection:
+    '请先连接 OpenRung，再在此 Shell 中启用。',
   desktopShellRestoreTitle: '恢复此 Shell',
   desktopShellRestoreSubtitle: '在断开连接、失败、退出或崩溃后运行。',
   desktopTunModeTitle: 'TUN 模式',

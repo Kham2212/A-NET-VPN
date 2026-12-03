@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-zh-rTW/strings.xml`; missing keys fall back to English. */
 export const zhTW: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: '連線',
   actionDisconnect: '中斷連線',
   readyLog: '就緒。點選「連線」即可透過中繼路由。',
@@ -30,15 +30,30 @@ export const zhTW: Partial<Strings> = {
   statusFailed: '失敗',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: '首頁',
+  tabHome: 'VPN',
   tabSettings: '設定',
-  tabAbout: '關於我們',
+  tabAbout: '關於',
+  tabStats: '統計',
+  actionQuickConnect: '快速連線',
+  actionDisconnectClean: '中斷連線',
+  statusProtected: '已保護',
+  statusUnprotected: '未保護',
+  connectedToLabel: '已連線至',
+  quickAccessTitle: '快速存取',
+  quickAccessSubtitle: '中繼',
+  autoRelayTitle: '自動選擇最佳中繼',
+  autoRelaySubtitle: '最快的可用伺服器',
+  statsTitle: '統計',
+  statsSession: '工作階段',
+  statsRelay: '中繼',
+  statsLocation: '位置',
+  statsRelaysOnline: '線上中繼',
+  statsNoActiveSession: '沒有進行中的工作階段',
   aboutTitle: '關於我們',
   relayAuto: '自動選擇中繼',
   widgetStatusDisconnected: '未連線',
   widgetName: '快速連線',
-  widgetDescription:
-    '從主畫面連線至自動選擇的中繼。',
+  widgetDescription: '從主畫面連線至自動選擇的中繼。',
   relayClassOfficial: '官方',
   relayClassVolunteer: '志願',
   settingsGeneralHeader: '一般',
@@ -87,13 +102,10 @@ export const zhTW: Partial<Strings> = {
   shareApkSplitInstallError:
     '此版本由多個 APK 檔案安裝，無法安全分享。請安裝 OpenRung 獨立 APK 後使用離線分享。',
   shareAppStoreTitle: '分享 OpenRung',
-  shareAppStoreSubtitle:
-    '傳送 App Store 連結，供他人安裝 OpenRung。',
-  shareAppStoreMessage:
-    '在 App Store 取得 OpenRung：',
+  shareAppStoreSubtitle: '傳送 App Store 連結，供他人安裝 OpenRung。',
+  shareAppStoreMessage: '在 App Store 取得 OpenRung：',
   shareAppStoreErrorTitle: '無法分享 OpenRung',
-  shareAppStoreErrorBody:
-    '無法分享 App Store 連結。請再試一次。',
+  shareAppStoreErrorBody: '無法分享 App Store 連結。請再試一次。',
 
   // Home tagline + about screen.
   homeTagline: '中繼網路',
@@ -167,11 +179,13 @@ export const zhTW: Partial<Strings> = {
   desktopShellIntegrationTitle: 'Shell 整合',
   desktopShellEnableTitle: '在此 Shell 中啟用',
   desktopShellEnableSubtitle: '保留現有的代理設定與未設定狀態。',
-  desktopShellEnableRequiresConnection: '請先連線 OpenRung，再於此 Shell 中啟用。',
+  desktopShellEnableRequiresConnection:
+    '請先連線 OpenRung，再於此 Shell 中啟用。',
   desktopShellRestoreTitle: '還原此 Shell',
   desktopShellRestoreSubtitle: '在中斷連線、失敗、結束或當機後執行。',
   desktopTunModeTitle: 'TUN 模式',
-  desktopTunModeSubtitleOff: '已關閉。只有使用系統代理的應用程式會經過 OpenRung。',
+  desktopTunModeSubtitleOff:
+    '已關閉。只有使用系統代理的應用程式會經過 OpenRung。',
   desktopTunModeSubtitleOn: '已開啟。此裝置的所有流量都會經過 OpenRung。',
   desktopTunModeRestartNote: '開啟後，OpenRung 將以系統管理員權限重新啟動。',
   desktopTunModeRequiresDisconnect: '請先中斷連線再變更模式。',

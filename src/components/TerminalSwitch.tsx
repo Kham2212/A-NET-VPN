@@ -24,11 +24,17 @@ export function TerminalSwitch({
     <Pressable
       onPress={() => onChange(!value)}
       disabled={disabled}
-      style={[styles.pill, value && styles.pillActive, disabled && styles.pillDisabled]}
+      style={[
+        styles.pill,
+        value && styles.pillActive,
+        disabled && styles.pillDisabled,
+      ]}
       accessibilityRole="switch"
       accessibilityState={{ checked: value, disabled: disabled === true }}
     >
-      <Text style={[styles.label, value && styles.labelActive]}>{value ? 'ON' : 'OFF'}</Text>
+      <Text style={[styles.label, value && styles.labelActive]}>
+        {value ? 'ON' : 'OFF'}
+      </Text>
     </Pressable>
   );
 }
@@ -45,7 +51,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   pillActive: {
-    backgroundColor: 'rgba(101, 245, 138, 0.12)',
+    backgroundColor: 'rgba(0, 210, 106, 0.12)',
   },
   pillDisabled: {
     opacity: 0.45,

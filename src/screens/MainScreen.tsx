@@ -1,52 +1,45 @@
 /**
- * Home screen. The exit-node map IS the screen by default: it fills the
- * entire viewport (running underneath the translucent tab bar) and stays
- * pannable/zoomable, while an edge vignette keeps only the center crisp and
- * dissolves the map into the app background towards every edge. The chrome
- * floats on top:
+ * Home (VPN) screen: the NordVPN-style map hero over a dark-navy canvas, with
+ * a dark-slate bottom sheet carrying the protection status, the primary
+ * connect action and the Quick Access relay list.
  *
- *  - header: OpenRung wordmark (with a blinking terminal cursor) on the left,
- *    the relay-directory status chip on the right, and the localized slogan on
- *    its own line beneath them;
- *  - view toggle: a MAP/LIST segmented pill under the header switches the
- *    directory presentation (persisted, store.homeViewMode). In list mode a
- *    scrollable relay list fills the middle; the map stays mounted beneath it
- *    so toggling back keeps the camera position;
- *  - bottom stack: recents pills + the glass connect card, anchored above the
- *    tab bar.
+ * The map is the full-screen backdrop (pan/zoom still works); a muted location
+ * pin sits in the upper half and turns emerald with radar rings while native
+ * reports the tunnel connected. All connection actions route through the same
+ * `useVpnActions` helpers as before, so OpenRung's native bridge, relay
+ * selection and split-tunnel flush are untouched.
  *
- * All overlay containers use pointerEvents="box-none" so map gestures pass
- * through everywhere except the actual controls.
+ * On wide windows the sheet docks to the leading edge and the map fills the
+ * rest, so the relay list and map stay visible together.
  */
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import {
-  Animated,
-  Linking,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
+import { BottomSheet } from '../components/BottomSheet';
 import { ConnectCard } from '../components/ConnectCard';
 import { EdgeFade } from '../components/EdgeFade';
 import { ExitNodeMap } from '../components/ExitNodeMap';
-import { MapStatusChip } from '../components/MapStatusChip';
-import { RecentsSection } from '../components/RecentsSection';
-import { RelayList } from '../components/RelayList';
+import { BellIcon } from '../components/Icons';
+import { MapPin } from '../components/MapPin';
+import { QuickAccessList } from '../components/QuickAccessList';
 import { UpdateBanner } from '../components/UpdateBanner';
-import { ViewModeToggle } from '../components/ViewModeToggle';
 import { APP_UPDATE_URL } from '../config';
-import { nativeErrorText, resolveLanguage, useLanguage, useStrings } from '../i18n';
-import { homeSidePanelWidth, layout, useTabSceneInsets, useWideLayout } from '../layout';
+import {
+  nativeErrorText,
+  resolveLanguage,
+  useLanguage,
+  useStrings,
+} from '../i18n';
+import {
+  homeSidePanelWidth,
+  useTabSceneInsets,
+  useWideLayout,
+} from '../layout';
 import { connectedRelayLngLat, sessionRecent } from '../model/exitNode';
 import { pickLocalizedText } from '../model/updateStatus';
 import {
-  hydrateHomeViewMode,
   refreshDirectory,
-  setHomeViewMode,
   useAppSelector,
   type AppState,
 } from '../state/store';
@@ -54,36 +47,14 @@ import { dismissUpdateBanner, dismissUpdateNotice } from '../state/updateCheck';
 import { useVpnActions } from '../state/useVpnState';
 import { monoFont, palette, tokens } from '../theme';
 
-/** Terminal-prompt wordmark: "OpenRung" + blinking block cursor. */
-function Wordmark(): React.JSX.Element {
-  const s = useStrings();
-  const blink = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(560),
-        Animated.timing(blink, { toValue: 0, duration: 60, useNativeDriver: true }),
-        Animated.delay(560),
-        Animated.timing(blink, { toValue: 1, duration: 60, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [blink]);
-
-  return (
-    <View style={styles.wordmarkRow}>
-      <Text style={styles.wordmark}>{s.appName}</Text>
-      <Animated.Text style={[styles.cursor, { opacity: blink }]}>▍</Animated.Text>
-    </View>
-  );
+export interface MainScreenProps {
+  /** Top-right bell/menu opens the Settings tab. */
+  onOpenSettings?: () => void;
 }
 
 /**
  * Everything the home screen renders EXCEPT `native.logLines`: log lines change far more often
- * than anything here (each one used to re-render the whole map tree), and only the Debug screen
- * shows them. `useAppSelector`'s shallow comparison skips those events entirely.
+ * than anything here, and only the Debug screen shows them.
  */
 function selectMainScreenState(current: AppState) {
   return {
@@ -97,13 +68,14 @@ function selectMainScreenState(current: AppState) {
     directoryStatus: current.directoryStatus,
     directoryClockSkew: current.directoryClockSkew,
     availableRegions: current.availableRegions,
-    homeViewMode: current.homeViewMode,
     connectedAtMs: current.connectedAtMs,
     update: current.update,
   };
 }
 
-export function MainScreen(): React.JSX.Element {
+export function MainScreen({
+  onOpenSettings,
+}: MainScreenProps): React.JSX.Element {
   const insets = useTabSceneInsets();
   const wide = useWideLayout();
   const frame = useSafeAreaFrame();
@@ -121,16 +93,18 @@ export function MainScreen(): React.JSX.Element {
     directoryStatus,
     directoryClockSkew,
     availableRegions,
-    homeViewMode,
     connectedAtMs,
     update,
   } = useAppSelector(selectMainScreenState);
   const isConnected = status === 'connected';
   const isWorking =
-    status === 'preparing' || status === 'connecting' || status === 'disconnecting';
-  const isListMode = homeViewMode === 'list';
+    status === 'preparing' ||
+    status === 'connecting' ||
+    status === 'disconnecting';
   // The flag, the map marker and the camera all come from the recents entry of this session.
-  const connectedRecent = isConnected ? sessionRecent(relayName, relayLabel, recents) : null;
+  const connectedRecent = isConnected
+    ? sessionRecent(relayName, relayLabel, recents)
+    : null;
   const relayCountryCode = connectedRecent?.countryCode ?? null;
   const connectedLngLat = useMemo(
     () => connectedRelayLngLat(connectedRecent, availableRegions),
@@ -139,11 +113,9 @@ export function MainScreen(): React.JSX.Element {
   const errorText = nativeErrorText(s, lastError, lastErrorCode);
   const locale = resolveLanguage(languageTag);
 
-  // Populate the exit-node map directory when the home screen is shown (no-op once loaded)
-  // and restore the persisted map/list presentation.
+  // Populate the exit-node map directory when the home screen is shown (no-op once loaded).
   useEffect(() => {
     refreshDirectory();
-    hydrateHomeViewMode();
   }, []);
 
   const onToggle = useCallback(() => {
@@ -169,36 +141,15 @@ export function MainScreen(): React.JSX.Element {
     [prepareAndConnect],
   );
 
-  const onConnectRelay = useCallback(
-    (relayId: string, countryCode: string) => {
-      // Picked from an expanded multi-relay location in the list: pin that exact relay.
-      prepareAndConnect(countryCode, relayId).catch(() => {
-        // Reported via events.
-      });
-    },
-    [prepareAndConnect],
-  );
+  const onAutoConnect = useCallback(() => {
+    prepareAndConnect(null).catch(() => {
+      // Reported via events.
+    });
+  }, [prepareAndConnect]);
 
   const onRetryDirectory = useCallback(() => {
     refreshDirectory(true);
   }, []);
-
-  // Recents pin an exact relay, so a pill whose relay has left the broker's list would fail the
-  // connect outright. Hand RecentsSection the ids the directory currently knows so it can drop
-  // those pills — and null while the directory is unloaded/failed, where absence proves nothing
-  // and hiding would empty the row exactly when the network is least reachable.
-  const liveRelayIds = useMemo(
-    () =>
-      directoryStatus === 'loaded'
-        ? new Set(availableRegions.flatMap(region => region.relays.map(relay => relay.id)))
-        : null,
-    [directoryStatus, availableRegions],
-  );
-
-  const relayCount = useMemo(
-    () => availableRegions.reduce((sum, region) => sum + region.nodeCount, 0),
-    [availableRegions],
-  );
 
   const onOpenUpdate = useCallback(() => {
     // Pinned destination only — never a manifest-supplied URL (see APP_UPDATE_URL).
@@ -217,24 +168,44 @@ export function MainScreen(): React.JSX.Element {
   }, [notice]);
 
   const header = (
-    <>
-      <View style={styles.header} pointerEvents="box-none">
-        <Wordmark />
-        <MapStatusChip
-          directoryStatus={directoryStatus}
-          relayCount={relayCount}
-          onRetry={onRetryDirectory}
-          style={styles.headerChip}
+    <View style={styles.header} pointerEvents="box-none">
+      <Text style={styles.wordmark} accessibilityRole="header">
+        {s.appName}
+      </Text>
+      <View style={styles.headerRight} pointerEvents="box-none">
+        <View
+          style={[
+            styles.headerDot,
+            {
+              backgroundColor: isConnected
+                ? palette.terminalGreen
+                : palette.muted,
+            },
+          ]}
+          accessibilityLabel={
+            isConnected ? s.statusProtected : s.statusUnprotected
+          }
         />
+        <Pressable
+          onPress={onOpenSettings}
+          disabled={onOpenSettings == null}
+          accessibilityRole="button"
+          accessibilityLabel={s.tabSettings}
+          style={({ pressed }) => [
+            styles.bellButton,
+            pressed && styles.bellButtonPressed,
+          ]}
+        >
+          <BellIcon color={palette.bodyText} size={19} strokeWidth={1.9} />
+        </Pressable>
       </View>
-      <Text style={styles.slogan}>{s.homeSlogan}</Text>
-    </>
+    </View>
   );
 
   const banner = directoryClockSkew ? (
     // Nothing works until the clock is fixed, so this outranks the update and notice cards.
     <UpdateBanner
-      style={[styles.updateBanner, layout.column]}
+      style={styles.banner}
       level="warn"
       title={s.clockWarningTitle}
       body={s.clockWarningBody}
@@ -243,7 +214,7 @@ export function MainScreen(): React.JSX.Element {
     />
   ) : update.tier === 'notify' && update.latestVersion != null ? (
     <UpdateBanner
-      style={[styles.updateBanner, layout.column]}
+      style={styles.banner}
       title={s.updateBannerTitle}
       body={s.updateBannerBody(update.latestVersion)}
       primaryLabel={s.updateActionNow}
@@ -255,7 +226,7 @@ export function MainScreen(): React.JSX.Element {
     // Broadcast notice (verified manifests only; one card at a time — the update banner
     // outranks it, and the notice returns once the banner is dismissed or acted on).
     <UpdateBanner
-      style={[styles.updateBanner, layout.column]}
+      style={styles.banner}
       level={notice.level}
       title={pickLocalizedText(notice.title, locale)}
       body={pickLocalizedText(notice.body, locale)}
@@ -265,10 +236,6 @@ export function MainScreen(): React.JSX.Element {
       onDismiss={() => dismissUpdateNotice(notice.id)}
     />
   ) : null;
-
-  const recentsSection = (
-    <RecentsSection recents={recents} liveRelayIds={liveRelayIds} onPress={onConnectRelay} />
-  );
 
   const connectCard = (
     <ConnectCard
@@ -284,14 +251,13 @@ export function MainScreen(): React.JSX.Element {
     />
   );
 
-  const relayList = (style: StyleProp<ViewStyle>) => (
-    <RelayList
+  const quickAccess = (
+    <QuickAccessList
       regions={availableRegions}
       directoryStatus={directoryStatus}
-      onRelayPress={onConnectRelay}
+      onAutoConnect={onAutoConnect}
+      onRegionPress={onConnectRegion}
       onRetry={onRetryDirectory}
-      refreshing={directoryStatus === 'loading'}
-      style={style}
     />
   );
 
@@ -303,58 +269,54 @@ export function MainScreen(): React.JSX.Element {
     />
   );
 
+  const pin = <MapPin isConnected={isConnected} isWorking={isWorking} />;
+
   if (wide) {
-    // Wide windows: the controls dock in a side panel and the map fills the rest, so the
-    // relay list and the map are both on screen and the MAP/LIST toggle has nothing to do.
     const panelWidth = homeSidePanelWidth(frame.width);
     return (
       <View style={styles.root}>
         <View style={[styles.mapArea, { left: insets.left + panelWidth }]}>
           {map}
           <EdgeFade />
+          <View style={styles.widePinLayer} pointerEvents="none">
+            {pin}
+          </View>
         </View>
-        <View
+        <BottomSheet
           style={[
-            styles.sidePanel,
+            styles.wideSheet,
             {
               left: insets.left,
+              top: insets.top,
+              bottom: insets.bottom,
               width: panelWidth,
-              paddingTop: insets.top + 24,
-              paddingBottom: insets.bottom + 20,
             },
           ]}
         >
           {header}
           {banner}
-          <View style={styles.sidePanelControls}>
-            {connectCard}
-            {recentsSection}
-          </View>
-          {relayList(styles.sidePanelList)}
-        </View>
+          {connectCard}
+          {quickAccess}
+        </BottomSheet>
       </View>
     );
   }
 
+  const sheetHeight = Math.min(
+    Math.round(frame.height * 0.52),
+    frame.height - insets.top - 132,
+  );
+
   return (
     <View style={styles.root}>
-      <View
-        style={StyleSheet.absoluteFill}
-        // Hidden from assistive tech while the list covers it (iOS / Android).
-        accessibilityElementsHidden={isListMode}
-        importantForAccessibility={isListMode ? 'no-hide-descendants' : 'auto'}
-      >
-        {map}
-      </View>
+      <View style={StyleSheet.absoluteFill}>{map}</View>
       <EdgeFade />
 
       <View
         style={[
-          styles.overlay,
+          styles.headerLayer,
           {
-            // Insets include the tab bar (bottom, or a side rail on iPhone Duo / landscape).
             paddingTop: insets.top + 14,
-            paddingBottom: insets.bottom + 14,
             paddingLeft: insets.left + tokens.edge,
             paddingRight: insets.right + tokens.edge,
           },
@@ -362,21 +324,32 @@ export function MainScreen(): React.JSX.Element {
         pointerEvents="box-none"
       >
         {header}
-        {banner}
-
-        <ViewModeToggle mode={homeViewMode} onChange={setHomeViewMode} style={styles.viewToggle} />
-
-        {isListMode ? (
-          relayList([styles.list, layout.column])
-        ) : (
-          <View style={styles.spacer} pointerEvents="none" />
-        )}
-
-        <View style={[styles.bottomStack, layout.column]} pointerEvents="box-none">
-          {recentsSection}
-          {connectCard}
-        </View>
       </View>
+
+      <View
+        style={[styles.pinLayer, { top: insets.top + 80 }]}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {pin}
+      </View>
+
+      <BottomSheet
+        style={[
+          styles.sheet,
+          {
+            left: insets.left,
+            right: insets.right,
+            bottom: insets.bottom,
+            height: sheetHeight,
+          },
+        ]}
+      >
+        {banner}
+        {connectCard}
+        {quickAccess}
+      </BottomSheet>
     </View>
   );
 }
@@ -392,85 +365,72 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
   },
-  sidePanel: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    paddingHorizontal: 24,
-    backgroundColor: palette.screen,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: tokens.glassBorder,
-  },
-  sidePanelControls: {
-    marginTop: 24,
-    gap: 16,
-  },
-  // Sized to its rows, scrolling once they outgrow the panel.
-  sidePanelList: {
-    flexGrow: 0,
-    flexShrink: 1,
-    marginTop: 20,
-  },
-  overlay: {
+  headerLayer: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    bottom: 0,
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  headerChip: {
-    marginTop: 4,
-    maxWidth: 180,
+  wordmark: {
+    color: palette.white,
+    fontFamily: monoFont,
+    fontWeight: '800',
+    fontSize: 24,
+    letterSpacing: 1.6,
   },
-  wordmarkRow: {
+  headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
   },
-  wordmark: {
-    color: palette.terminalGreen,
-    fontFamily: monoFont,
-    fontWeight: 'bold',
-    fontSize: 26,
-    letterSpacing: 0.5,
-    textShadowColor: tokens.glowSoft,
-    textShadowRadius: 12,
+  headerDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
-  cursor: {
-    color: palette.terminalGreen,
-    fontFamily: monoFont,
-    fontSize: 24,
-    marginLeft: 2,
+  bellButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(20, 27, 41, 0.86)',
+    borderWidth: 1,
+    borderColor: palette.borderDim,
   },
-  // Spans the screen under the header row: the longer translations need the whole width,
-  // and wrap onto a second line where even that is not enough.
-  slogan: {
-    marginTop: 4,
-    color: palette.dimText,
-    fontFamily: monoFont,
-    fontSize: 11,
-    lineHeight: 16,
-    letterSpacing: 0.3,
+  bellButtonPressed: {
+    opacity: 0.7,
   },
-  updateBanner: {
-    marginTop: 14,
+  pinLayer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
-  viewToggle: {
-    marginTop: 14,
+  widePinLayer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '26%',
+    alignItems: 'center',
   },
-  spacer: {
-    flex: 1,
+  sheet: {
+    position: 'absolute',
   },
-  list: {
-    flex: 1,
-    marginVertical: 14,
+  wideSheet: {
+    position: 'absolute',
+    borderBottomLeftRadius: tokens.radiusLg,
+    borderBottomRightRadius: tokens.radiusLg,
+    borderWidth: 1,
+    borderTopWidth: 1,
   },
-  bottomStack: {
-    gap: 14,
+  banner: {
+    marginTop: 2,
   },
 });

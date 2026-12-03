@@ -7,7 +7,7 @@
  * ported: the native layer emits those already-localized inside `logLines` / `lastError`.
  */
 export const en = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: 'CONNECT',
   actionDisconnect: 'DISCONNECT',
   readyLog: 'ready. tap connect to route through a relay.',
@@ -75,16 +75,30 @@ export const en = {
   shareAppStoreTitle: 'Share OpenRung',
   shareAppStoreSubtitle:
     'Send the App Store link so others can install OpenRung.',
-  shareAppStoreMessage:
-    'Get OpenRung on the App Store:',
+  shareAppStoreMessage: 'Get OpenRung on the App Store:',
   shareAppStoreErrorTitle: 'Unable to share OpenRung',
-  shareAppStoreErrorBody:
-    'The App Store link could not be shared. Try again.',
+  shareAppStoreErrorBody: 'The App Store link could not be shared. Try again.',
 
   // --- Redesigned shell (tabs, home overlay, about) ---
-  tabHome: 'Home',
+  tabHome: 'VPN',
   tabSettings: 'Settings',
-  tabAbout: 'About us',
+  tabAbout: 'About',
+  tabStats: 'Stats',
+  actionQuickConnect: 'Quick Connect',
+  actionDisconnectClean: 'Disconnect',
+  statusProtected: 'PROTECTED',
+  statusUnprotected: 'UNPROTECTED',
+  connectedToLabel: 'Connected to',
+  quickAccessTitle: 'Quick Access',
+  quickAccessSubtitle: 'Relays',
+  autoRelayTitle: 'Auto-Select Optimal Relay',
+  autoRelaySubtitle: 'Fastest available server',
+  statsTitle: 'Stats',
+  statsSession: 'Session',
+  statsRelay: 'Relay',
+  statsLocation: 'Location',
+  statsRelaysOnline: 'Relays online',
+  statsNoActiveSession: 'No active session',
   homeTagline: 'relay network',
   // Home header slogan. Each line of this value is drawn on its own line.
   homeSlogan: 'Internet access is a right,\nnot a privilege',
@@ -176,21 +190,28 @@ export const en = {
   // Desktop client only: the local proxy rows in Settings (DesktopProxySection).
   desktopProxyHeader: 'Local proxy',
   desktopProxyEndpointTitle: 'Endpoint',
-  desktopProxyEndpointConnected: (endpoint: string) => `${endpoint} · available now`,
-  desktopProxyEndpointIdle: (endpoint: string) => `${endpoint} · available while connected`,
+  desktopProxyEndpointConnected: (endpoint: string) =>
+    `${endpoint} · available now`,
+  desktopProxyEndpointIdle: (endpoint: string) =>
+    `${endpoint} · available while connected`,
   desktopProxyPreparing: 'Preparing the local proxy endpoint…',
   desktopProxyPersistenceTitle: 'Endpoint persistence',
   desktopShellIntegrationTitle: 'Shell integration',
   desktopShellEnableTitle: 'Enable in this shell',
-  desktopShellEnableSubtitle: 'Preserves existing proxy values and unset state.',
-  desktopShellEnableRequiresConnection: 'Connect OpenRung before enabling this shell.',
+  desktopShellEnableSubtitle:
+    'Preserves existing proxy values and unset state.',
+  desktopShellEnableRequiresConnection:
+    'Connect OpenRung before enabling this shell.',
   desktopShellRestoreTitle: 'Restore this shell',
   desktopShellRestoreSubtitle: 'Run after disconnect, failure, quit, or crash.',
   // Desktop client only: the capture-mode switch in Settings (DesktopTunnelModeSection).
   desktopTunModeTitle: 'TUN mode',
-  desktopTunModeSubtitleOff: 'Off. Only apps that use the system proxy go through OpenRung.',
-  desktopTunModeSubtitleOn: 'On. All traffic from this device goes through OpenRung.',
-  desktopTunModeRestartNote: 'Turning it on restarts OpenRung with administrator rights.',
+  desktopTunModeSubtitleOff:
+    'Off. Only apps that use the system proxy go through OpenRung.',
+  desktopTunModeSubtitleOn:
+    'On. All traffic from this device goes through OpenRung.',
+  desktopTunModeRestartNote:
+    'Turning it on restarts OpenRung with administrator rights.',
   desktopTunModeRequiresDisconnect: 'Disconnect to change the mode.',
   actionCopy: 'Copy',
   actionCopied: 'Copied',

@@ -14,7 +14,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 import { ConnectCard } from '../../src/components/ConnectCard';
 import type { ConnectCardProps } from '../../src/components/ConnectCard';
 
-async function renderTexts(props: Partial<ConnectCardProps> = {}): Promise<string[]> {
+async function renderTexts(
+  props: Partial<ConnectCardProps> = {},
+): Promise<string[]> {
   let tree: ReactTestRenderer.ReactTestRenderer | undefined;
   await ReactTestRenderer.act(async () => {
     tree = ReactTestRenderer.create(
@@ -43,10 +45,27 @@ async function renderTexts(props: Partial<ConnectCardProps> = {}): Promise<strin
 }
 
 describe('ConnectCard', () => {
+  it('uses the NordVPN protection labels and primary action captions', async () => {
+    const connected = await renderTexts();
+    expect(connected).toContain('PROTECTED');
+    expect(connected).toContain('Connected to');
+    expect(connected).toContain('Disconnect');
+
+    const disconnected = await renderTexts({
+      status: 'disconnected',
+      relayName: null,
+      isConnected: false,
+    });
+    expect(disconnected).toContain('UNPROTECTED');
+    expect(disconnected).toContain('Quick Connect');
+  });
+
   it('shows the connected relay name without a traffic-route footer', async () => {
     const text = await renderTexts();
     expect(text).toContain('proud-falcon');
-    expect(text).not.toContain('traffic route: device -> OpenRung VPN -> relay');
+    expect(text).not.toContain(
+      'traffic route: device -> OpenRung VPN -> relay',
+    );
   });
 
   it('names the session while connected: relay, flag and uptime instead of the status word', async () => {
@@ -63,7 +82,9 @@ describe('ConnectCard', () => {
   it('draws no flag when the relay country is unknown', async () => {
     const text = await renderTexts({ connectedAtMs: Date.now() });
     expect(text).toContain('proud-falcon');
-    expect(text.some(value => /[\u{1F1E6}-\u{1F1FF}]/u.test(value))).toBe(false);
+    expect(text.some(value => /[\u{1F1E6}-\u{1F1FF}]/u.test(value))).toBe(
+      false,
+    );
   });
 
   it('shows the status word and the relay target until connected', async () => {
@@ -144,23 +165,37 @@ describe('ConnectCard', () => {
     await ReactTestRenderer.act(async () => {
       tree = ReactTestRenderer.create(<ConnectCard {...baseProps} />);
     });
-    const button = tree!.root.findAll(node => typeof node.props.onLayout === 'function')[0];
+    const button = tree!.root.findAll(
+      node => typeof node.props.onLayout === 'function',
+    )[0];
     const layout = (width: number, height: number) =>
       ReactTestRenderer.act(async () => {
-        button.props.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+        button.props.onLayout({
+          nativeEvent: { layout: { x: 0, y: 0, width, height } },
+        });
       });
     const discRadius = (): number => {
       const disc = tree!.root.findAll(node => {
-        const style = StyleSheet.flatten(node.props.style) as { borderRadius?: number; left?: number };
-        return style?.borderRadius != null && style.left != null && node.props.pointerEvents === 'none';
+        const style = StyleSheet.flatten(node.props.style) as {
+          borderRadius?: number;
+          left?: number;
+        };
+        return (
+          style?.borderRadius != null &&
+          style.left != null &&
+          node.props.pointerEvents === 'none'
+        );
       })[0];
-      return (StyleSheet.flatten(disc.props.style) as { borderRadius: number }).borderRadius;
+      return (StyleSheet.flatten(disc.props.style) as { borderRadius: number })
+        .borderRadius;
     };
 
     await layout(300, 56);
     // Connect without a tap: the disc grows from the button center.
     await ReactTestRenderer.act(async () => {
-      tree!.update(<ConnectCard {...baseProps} status="connecting" isWorking />);
+      tree!.update(
+        <ConnectCard {...baseProps} status="connecting" isWorking />,
+      );
     });
     const narrow = discRadius();
     expect(narrow).toBeCloseTo(Math.hypot(150, 28), 3);

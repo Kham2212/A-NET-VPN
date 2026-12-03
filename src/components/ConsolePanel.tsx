@@ -1,12 +1,19 @@
 /**
  * Debug console panel. Mirrors the production Compose ConsolePanel: an
- * 8dp-rounded #07110B box with a 1dp #294F35 border and 14dp padding holding a
+ * 8dp-rounded #141B29 box with a 1dp #1F293D border and 14dp padding holding a
  * scrollable column of "> line" entries (terminal green, 13/18), the ready
  * placeholder when empty, and the last error appended as "! error" in #FFA0A0
  * after an 8dp spacer.
  */
 import React from 'react';
-import { ScrollView, StyleSheet, StyleProp, Text, View, ViewStyle } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  StyleProp,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
 
 import { useStrings } from '../i18n';
 import { monoFont, palette } from '../theme';
@@ -45,7 +52,9 @@ export function ConsolePanel({
   return (
     <View style={[styles.panel, style]}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {showMockNotice ? <Text style={styles.mockNotice}>[mock native module]</Text> : null}
+        {showMockNotice ? (
+          <Text style={styles.mockNotice}>[mock native module]</Text>
+        ) : null}
         {keyedLines(lines).map(({ key, line }) => (
           <Text key={key} style={styles.logLine}>
             {s.logLineFormat(line)}

@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-fa/strings.xml`; missing keys fall back to English. */
 export const fa: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: 'اتصال',
   actionDisconnect: 'قطع اتصال',
   readyLog: 'آماده است. برای عبور از رله، روی اتصال ضربه بزنید.',
@@ -31,9 +31,25 @@ export const fa: Partial<Strings> = {
   statusFailed: 'ناموفق',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: 'خانه',
+  tabHome: 'VPN',
   tabSettings: 'تنظیمات',
-  tabAbout: 'درباره ما',
+  tabAbout: 'درباره',
+  tabStats: 'آمار',
+  actionQuickConnect: 'اتصال سریع',
+  actionDisconnectClean: 'قطع اتصال',
+  statusProtected: 'محافظت‌شده',
+  statusUnprotected: 'محافظت‌نشده',
+  connectedToLabel: 'متصل به',
+  quickAccessTitle: 'دسترسی سریع',
+  quickAccessSubtitle: 'رله‌ها',
+  autoRelayTitle: 'انتخاب خودکار بهترین رله',
+  autoRelaySubtitle: 'سریع‌ترین سرور موجود',
+  statsTitle: 'آمار',
+  statsSession: 'جلسه',
+  statsRelay: 'رله',
+  statsLocation: 'موقعیت',
+  statsRelaysOnline: 'رله‌های آنلاین',
+  statsNoActiveSession: 'جلسهٔ فعالی نیست',
   aboutTitle: 'درباره ما',
   relayAuto: 'انتخاب خودکار رله',
   widgetStatusDisconnected: 'متصل\nنیست',
@@ -99,8 +115,7 @@ export const fa: Partial<Strings> = {
   shareAppStoreTitle: 'اشتراک‌گذاری OpenRung',
   shareAppStoreSubtitle:
     'پیوند App Store را بفرستید تا دیگران OpenRung را نصب کنند.',
-  shareAppStoreMessage:
-    'OpenRung را از App Store دریافت کنید:',
+  shareAppStoreMessage: 'OpenRung را از App Store دریافت کنید:',
   shareAppStoreErrorTitle: 'اشتراک‌گذاری OpenRung ممکن نیست',
   shareAppStoreErrorBody:
     'پیوند App Store به اشتراک گذاشته نشد. دوباره تلاش کنید.',
@@ -180,21 +195,28 @@ export const fa: Partial<Strings> = {
   // Desktop client only: the local proxy rows in Settings (DesktopProxySection).
   desktopProxyHeader: 'پراکسی محلی',
   desktopProxyEndpointTitle: 'نشانی',
-  desktopProxyEndpointConnected: (endpoint: string) => `${endpoint} · اکنون در دسترس است`,
-  desktopProxyEndpointIdle: (endpoint: string) => `${endpoint} · پس از اتصال در دسترس است`,
+  desktopProxyEndpointConnected: (endpoint: string) =>
+    `${endpoint} · اکنون در دسترس است`,
+  desktopProxyEndpointIdle: (endpoint: string) =>
+    `${endpoint} · پس از اتصال در دسترس است`,
   desktopProxyPreparing: 'در حال آماده‌سازی نشانی پراکسی محلی…',
   desktopProxyPersistenceTitle: 'ماندگاری نشانی',
   desktopShellIntegrationTitle: 'یکپارچه‌سازی با شل',
   desktopShellEnableTitle: 'فعال‌سازی در این شل',
-  desktopShellEnableSubtitle: 'مقادیر فعلی پراکسی و حالت تنظیم‌نشده را حفظ می‌کند.',
-  desktopShellEnableRequiresConnection: 'پیش از فعال‌سازی در این شل، OpenRung را متصل کنید.',
+  desktopShellEnableSubtitle:
+    'مقادیر فعلی پراکسی و حالت تنظیم‌نشده را حفظ می‌کند.',
+  desktopShellEnableRequiresConnection:
+    'پیش از فعال‌سازی در این شل، OpenRung را متصل کنید.',
   desktopShellRestoreTitle: 'بازگردانی این شل',
-  desktopShellRestoreSubtitle: 'پس از قطع اتصال، خطا، خروج یا ازکارافتادن اجرا کنید.',
+  desktopShellRestoreSubtitle:
+    'پس از قطع اتصال، خطا، خروج یا ازکارافتادن اجرا کنید.',
   desktopTunModeTitle: 'حالت TUN',
   desktopTunModeSubtitleOff:
     'خاموش. فقط برنامه‌هایی که از پراکسی سیستم استفاده می‌کنند از OpenRung عبور می‌کنند.',
-  desktopTunModeSubtitleOn: 'روشن. همهٔ ترافیک این دستگاه از OpenRung عبور می‌کند.',
-  desktopTunModeRestartNote: 'روشن کردن آن OpenRung را با دسترسی مدیر دوباره راه‌اندازی می‌کند.',
+  desktopTunModeSubtitleOn:
+    'روشن. همهٔ ترافیک این دستگاه از OpenRung عبور می‌کند.',
+  desktopTunModeRestartNote:
+    'روشن کردن آن OpenRung را با دسترسی مدیر دوباره راه‌اندازی می‌کند.',
   desktopTunModeRequiresDisconnect: 'برای تغییر حالت، اتصال را قطع کنید.',
   actionCopy: 'کپی',
   actionCopied: 'کپی شد',

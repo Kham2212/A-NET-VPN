@@ -1,5 +1,5 @@
 /**
- * OpenRung mobile app root. Three bottom tabs (Home / Settings / About us)
+ * A NET mobile app root. Four bottom tabs (VPN / Stats / Settings / About)
  * over a plain state machine — no nav library, screens swap instantly.
  *
  * iOS renders the tabs through the system TabView (NativeTabs), so the bar is
@@ -7,7 +7,7 @@
  * controller keeps the home map mounted across switches. Android keeps the
  * custom JS TabBar: the home screen (full-screen map) stays mounted
  * underneath the other tabs so the MapLibre view keeps its camera/tiles, and
- * Settings/About render as opaque overlays above it.
+ * Stats/Settings/About render as opaque overlays above it.
  *
  * On every platform, deep screens (debug console, split tunneling, licenses,
  * license full text) push over everything including the tab bar, with
@@ -32,6 +32,7 @@ import { LicensesScreen } from './src/screens/LicensesScreen';
 import { MainScreen } from './src/screens/MainScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { SplitTunnelingScreen } from './src/screens/SplitTunnelingScreen';
+import { StatsScreen } from './src/screens/StatsScreen';
 import { UpdateRequiredScreen } from './src/screens/UpdateRequiredScreen';
 import {
   initializeSplitTunnel,
@@ -42,7 +43,12 @@ import { startUpdateCheck } from './src/state/updateCheck';
 import { palette } from './src/theme';
 
 /** Screens pushed over the tabs (each has its own back arrow). */
-type SubRoute = 'DEBUG' | 'SPLIT_TUNNELING' | 'LICENSES' | 'LICENSE_TEXT' | null;
+type SubRoute =
+  | 'DEBUG'
+  | 'SPLIT_TUNNELING'
+  | 'LICENSES'
+  | 'LICENSE_TEXT'
+  | null;
 
 function App(): React.JSX.Element {
   // Kick off the fail-open update check (hydrate + throttled fetch + foreground re-checks).
@@ -72,7 +78,11 @@ function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <LanguageProvider>
-        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+        <StatusBar
+          barStyle="light-content"
+          translucent
+          backgroundColor="transparent"
+        />
         <AppRoutes />
       </LanguageProvider>
     </SafeAreaProvider>
@@ -109,6 +119,11 @@ function AppRoutes(): React.JSX.Element {
     setTab(next);
   }, []);
 
+  const openSettings = useCallback(() => {
+    setSubRoute(null);
+    setTab('settings');
+  }, []);
+
   let subScreen: React.JSX.Element | null = null;
   switch (subRoute) {
     case 'DEBUG':
@@ -136,7 +151,9 @@ function AppRoutes(): React.JSX.Element {
     (scene: AppTab): React.JSX.Element => (
       <View style={styles.scene}>
         {scene === 'home' ? (
-          <MainScreen />
+          <MainScreen onOpenSettings={openSettings} />
+        ) : scene === 'stats' ? (
+          <StatsScreen />
         ) : scene === 'settings' ? (
           <SettingsScreen
             onOpenDebug={() => setSubRoute('DEBUG')}
@@ -147,17 +164,26 @@ function AppRoutes(): React.JSX.Element {
         )}
       </View>
     ),
-    [],
+    [openSettings],
   );
 
   return (
     <View style={styles.root}>
       {Platform.OS === 'ios' ? (
-        <NativeTabs active={tab} onSelect={onSelectTab} renderScene={renderScene} />
+        <NativeTabs
+          active={tab}
+          onSelect={onSelectTab}
+          renderScene={renderScene}
+        />
       ) : (
         <>
           {/* Home stays mounted so the map keeps its camera and loaded tiles. */}
-          <MainScreen />
+          <MainScreen onOpenSettings={openSettings} />
+          {tab === 'stats' ? (
+            <View style={styles.tabOverlay}>
+              <StatsScreen />
+            </View>
+          ) : null}
           {tab === 'settings' ? (
             <View style={styles.tabOverlay}>
               <SettingsScreen
@@ -174,7 +200,9 @@ function AppRoutes(): React.JSX.Element {
           <TabBar active={tab} onSelect={onSelectTab} />
         </>
       )}
-      {subScreen != null ? <View style={styles.subOverlay}>{subScreen}</View> : null}
+      {subScreen != null ? (
+        <View style={styles.subOverlay}>{subScreen}</View>
+      ) : null}
       {update.tier === 'blocked' ? (
         // Verified-manifest kill switch: covers everything including the tab bar. Hardware back
         // keeps its normal behaviour underneath (worst case it exits the app — that's not a

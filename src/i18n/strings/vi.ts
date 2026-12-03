@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-vi/strings.xml`; missing keys fall back to English. */
 export const vi: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: 'KẾT NỐI',
   actionDisconnect: 'NGẮT KẾT NỐI',
   readyLog: 'sẵn sàng. nhấn kết nối để định tuyến qua relay.',
@@ -31,9 +31,25 @@ export const vi: Partial<Strings> = {
   statusFailed: 'Thất bại',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: 'Trang chủ',
+  tabHome: 'VPN',
   tabSettings: 'Cài đặt',
-  tabAbout: 'Về chúng tôi',
+  tabAbout: 'Giới thiệu',
+  tabStats: 'Thống kê',
+  actionQuickConnect: 'Kết nối nhanh',
+  actionDisconnectClean: 'Ngắt kết nối',
+  statusProtected: 'ĐÃ BẢO VỆ',
+  statusUnprotected: 'CHƯA BẢO VỆ',
+  connectedToLabel: 'Đã kết nối tới',
+  quickAccessTitle: 'Truy cập nhanh',
+  quickAccessSubtitle: 'Relay',
+  autoRelayTitle: 'Tự động chọn relay tối ưu',
+  autoRelaySubtitle: 'Máy chủ nhanh nhất hiện có',
+  statsTitle: 'Thống kê',
+  statsSession: 'Phiên',
+  statsRelay: 'Relay',
+  statsLocation: 'Vị trí',
+  statsRelaysOnline: 'Relay trực tuyến',
+  statsNoActiveSession: 'Không có phiên hoạt động',
   aboutTitle: 'Về chúng tôi',
   relayAuto: 'tự động chọn relay',
   widgetStatusDisconnected: 'Chưa\nkết nối',
@@ -94,13 +110,10 @@ export const vi: Partial<Strings> = {
   shareApkSplitInstallError:
     'Bản này được cài bằng nhiều tệp APK nên không thể chia sẻ an toàn. Hãy cài APK OpenRung độc lập để dùng tính năng chia sẻ ngoại tuyến.',
   shareAppStoreTitle: 'Chia sẻ OpenRung',
-  shareAppStoreSubtitle:
-    'Gửi liên kết App Store để người khác cài OpenRung.',
-  shareAppStoreMessage:
-    'Tải OpenRung trên App Store:',
+  shareAppStoreSubtitle: 'Gửi liên kết App Store để người khác cài OpenRung.',
+  shareAppStoreMessage: 'Tải OpenRung trên App Store:',
   shareAppStoreErrorTitle: 'Không thể chia sẻ OpenRung',
-  shareAppStoreErrorBody:
-    'Không thể chia sẻ liên kết App Store. Hãy thử lại.',
+  shareAppStoreErrorBody: 'Không thể chia sẻ liên kết App Store. Hãy thử lại.',
 
   // Home overlay and about screen.
   homeTagline: 'mạng lưới relay',
@@ -176,20 +189,28 @@ export const vi: Partial<Strings> = {
   // Desktop client only: the local proxy rows in Settings (DesktopProxySection).
   desktopProxyHeader: 'Proxy cục bộ',
   desktopProxyEndpointTitle: 'Điểm cuối',
-  desktopProxyEndpointConnected: (endpoint: string) => `${endpoint} · hiện có thể dùng`,
-  desktopProxyEndpointIdle: (endpoint: string) => `${endpoint} · dùng được khi đã kết nối`,
+  desktopProxyEndpointConnected: (endpoint: string) =>
+    `${endpoint} · hiện có thể dùng`,
+  desktopProxyEndpointIdle: (endpoint: string) =>
+    `${endpoint} · dùng được khi đã kết nối`,
   desktopProxyPreparing: 'Đang chuẩn bị điểm cuối proxy cục bộ…',
   desktopProxyPersistenceTitle: 'Tính ổn định của điểm cuối',
   desktopShellIntegrationTitle: 'Tích hợp shell',
   desktopShellEnableTitle: 'Bật trong shell này',
-  desktopShellEnableSubtitle: 'Giữ nguyên các giá trị proxy hiện có và trạng thái chưa đặt.',
-  desktopShellEnableRequiresConnection: 'Hãy kết nối OpenRung trước khi bật trong shell này.',
+  desktopShellEnableSubtitle:
+    'Giữ nguyên các giá trị proxy hiện có và trạng thái chưa đặt.',
+  desktopShellEnableRequiresConnection:
+    'Hãy kết nối OpenRung trước khi bật trong shell này.',
   desktopShellRestoreTitle: 'Khôi phục shell này',
-  desktopShellRestoreSubtitle: 'Chạy sau khi ngắt kết nối, lỗi, thoát hoặc sự cố.',
+  desktopShellRestoreSubtitle:
+    'Chạy sau khi ngắt kết nối, lỗi, thoát hoặc sự cố.',
   desktopTunModeTitle: 'Chế độ TUN',
-  desktopTunModeSubtitleOff: 'Tắt. Chỉ các ứng dụng dùng proxy hệ thống mới đi qua OpenRung.',
-  desktopTunModeSubtitleOn: 'Bật. Toàn bộ lưu lượng của thiết bị này đi qua OpenRung.',
-  desktopTunModeRestartNote: 'Bật chế độ này sẽ khởi động lại OpenRung với quyền quản trị viên.',
+  desktopTunModeSubtitleOff:
+    'Tắt. Chỉ các ứng dụng dùng proxy hệ thống mới đi qua OpenRung.',
+  desktopTunModeSubtitleOn:
+    'Bật. Toàn bộ lưu lượng của thiết bị này đi qua OpenRung.',
+  desktopTunModeRestartNote:
+    'Bật chế độ này sẽ khởi động lại OpenRung với quyền quản trị viên.',
   desktopTunModeRequiresDisconnect: 'Ngắt kết nối để đổi chế độ.',
   actionCopy: 'Sao chép',
   actionCopied: 'Đã sao chép',

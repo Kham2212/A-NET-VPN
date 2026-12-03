@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-tr/strings.xml`; missing keys fall back to English. */
 export const tr: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: 'BAĞLAN',
   actionDisconnect: 'BAĞLANTIYI KES',
   readyLog: "hazır. röle üzerinden yönlendirmek için bağlan'a dokunun.",
@@ -31,15 +31,30 @@ export const tr: Partial<Strings> = {
   statusFailed: 'Başarısız',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: 'Ana sayfa',
+  tabHome: 'VPN',
   tabSettings: 'Ayarlar',
-  tabAbout: 'Hakkımızda',
+  tabAbout: 'Hakkında',
+  tabStats: 'İstatistikler',
+  actionQuickConnect: 'Hızlı Bağlan',
+  actionDisconnectClean: 'Bağlantıyı kes',
+  statusProtected: 'KORUMALI',
+  statusUnprotected: 'KORUMASIZ',
+  connectedToLabel: 'Bağlanılan',
+  quickAccessTitle: 'Hızlı Erişim',
+  quickAccessSubtitle: 'Röleler',
+  autoRelayTitle: 'En İyi Röleyi Otomatik Seç',
+  autoRelaySubtitle: 'Kullanılabilir en hızlı sunucu',
+  statsTitle: 'İstatistikler',
+  statsSession: 'Oturum',
+  statsRelay: 'Röle',
+  statsLocation: 'Konum',
+  statsRelaysOnline: 'Çevrimiçi röle',
+  statsNoActiveSession: 'Etkin oturum yok',
   aboutTitle: 'Hakkımızda',
   relayAuto: 'otomatik röle seçimi',
   widgetStatusDisconnected: 'Bağlı\ndeğil',
   widgetName: 'Hızlı bağlantı',
-  widgetDescription:
-    'Ana ekrandan otomatik seçilen bir röleye bağlanın.',
+  widgetDescription: 'Ana ekrandan otomatik seçilen bir röleye bağlanın.',
   relayClassOfficial: 'resmi',
   relayClassVolunteer: 'gönüllü',
   settingsGeneralHeader: 'Genel',
@@ -100,11 +115,9 @@ export const tr: Partial<Strings> = {
   shareAppStoreTitle: "OpenRung'u paylaş",
   shareAppStoreSubtitle:
     "Başkalarının OpenRung'u kurabilmesi için App Store bağlantısını gönderin.",
-  shareAppStoreMessage:
-    "OpenRung'u App Store'dan indirin:",
+  shareAppStoreMessage: "OpenRung'u App Store'dan indirin:",
   shareAppStoreErrorTitle: 'OpenRung paylaşılamıyor',
-  shareAppStoreErrorBody:
-    'App Store bağlantısı paylaşılamadı. Tekrar deneyin.',
+  shareAppStoreErrorBody: 'App Store bağlantısı paylaşılamadı. Tekrar deneyin.',
 
   // Home overlay and about screen.
   homeTagline: 'röle ağı',
@@ -178,21 +191,28 @@ export const tr: Partial<Strings> = {
   // Desktop client only: the local proxy rows in Settings (DesktopProxySection).
   desktopProxyHeader: 'Yerel proxy',
   desktopProxyEndpointTitle: 'Uç nokta',
-  desktopProxyEndpointConnected: (endpoint: string) => `${endpoint} · şu anda kullanılabilir`,
-  desktopProxyEndpointIdle: (endpoint: string) => `${endpoint} · bağlıyken kullanılabilir`,
+  desktopProxyEndpointConnected: (endpoint: string) =>
+    `${endpoint} · şu anda kullanılabilir`,
+  desktopProxyEndpointIdle: (endpoint: string) =>
+    `${endpoint} · bağlıyken kullanılabilir`,
   desktopProxyPreparing: 'Yerel proxy uç noktası hazırlanıyor…',
   desktopProxyPersistenceTitle: 'Uç nokta kalıcılığı',
   desktopShellIntegrationTitle: 'Kabuk entegrasyonu',
   desktopShellEnableTitle: 'Bu kabukta etkinleştir',
-  desktopShellEnableSubtitle: 'Mevcut proxy değerlerini ve ayarlanmamış durumu korur.',
-  desktopShellEnableRequiresConnection: "Bu kabukta etkinleştirmeden önce OpenRung'a bağlanın.",
+  desktopShellEnableSubtitle:
+    'Mevcut proxy değerlerini ve ayarlanmamış durumu korur.',
+  desktopShellEnableRequiresConnection:
+    "Bu kabukta etkinleştirmeden önce OpenRung'a bağlanın.",
   desktopShellRestoreTitle: 'Bu kabuğu geri yükle',
-  desktopShellRestoreSubtitle: 'Bağlantı kesildikten, hata, çıkış veya çökmeden sonra çalıştırın.',
+  desktopShellRestoreSubtitle:
+    'Bağlantı kesildikten, hata, çıkış veya çökmeden sonra çalıştırın.',
   desktopTunModeTitle: 'TUN modu',
   desktopTunModeSubtitleOff:
     'Kapalı. Yalnızca sistem proxy’sini kullanan uygulamalar OpenRung üzerinden geçer.',
-  desktopTunModeSubtitleOn: 'Açık. Bu cihazın tüm trafiği OpenRung üzerinden geçer.',
-  desktopTunModeRestartNote: 'Açmak, OpenRung’u yönetici haklarıyla yeniden başlatır.',
+  desktopTunModeSubtitleOn:
+    'Açık. Bu cihazın tüm trafiği OpenRung üzerinden geçer.',
+  desktopTunModeRestartNote:
+    'Açmak, OpenRung’u yönetici haklarıyla yeniden başlatır.',
   desktopTunModeRequiresDisconnect: 'Modu değiştirmek için bağlantıyı kesin.',
   actionCopy: 'Kopyala',
   actionCopied: 'Kopyalandı',

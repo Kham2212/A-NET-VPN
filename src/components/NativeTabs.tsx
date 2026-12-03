@@ -20,10 +20,11 @@ import { useStrings } from '../i18n';
 import { monoFont, palette } from '../theme';
 import type { AppTab } from './TabBar';
 
-const TAB_ORDER: AppTab[] = ['home', 'settings', 'about'];
+const TAB_ORDER: AppTab[] = ['home', 'stats', 'settings', 'about'];
 
 const ICONS: Record<AppTab, AppleIcon> = {
-  home: { sfSymbol: 'house' },
+  home: { sfSymbol: 'shield' },
+  stats: { sfSymbol: 'chart.bar' },
   settings: { sfSymbol: 'slider.horizontal.3' },
   about: { sfSymbol: 'info.circle' },
 };
@@ -48,6 +49,7 @@ export const NativeTabs = React.memo(function NativeTabsComponent({
   const routes = useMemo(() => {
     const titles: Record<AppTab, string> = {
       home: s.tabHome,
+      stats: s.tabStats,
       settings: s.tabSettings,
       about: s.tabAbout,
     };
@@ -66,7 +68,10 @@ export const NativeTabs = React.memo(function NativeTabsComponent({
     [active, routes],
   );
 
-  const onIndexChange = useCallback((index: number) => onSelect(TAB_ORDER[index]), [onSelect]);
+  const onIndexChange = useCallback(
+    (index: number) => onSelect(TAB_ORDER[index]),
+    [onSelect],
+  );
 
   const renderRoute = useCallback(
     ({ route }: { route: { key: string } }) => (
@@ -80,7 +85,7 @@ export const NativeTabs = React.memo(function NativeTabsComponent({
       navigationState={navigationState}
       onIndexChange={onIndexChange}
       renderScene={renderRoute}
-      tabBarActiveTintColor={palette.terminalGreen}
+      tabBarActiveTintColor={palette.nordBlue}
       tabBarInactiveTintColor={palette.dimText}
       tabLabelStyle={TAB_LABEL_STYLE}
       hapticFeedbackEnabled

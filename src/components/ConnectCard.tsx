@@ -1,27 +1,23 @@
 /**
- * Floating glass control card anchored above the tab bar on the home screen:
- * a live status row and the primary connect action.
+ * Bottom-sheet protection panel: the NordVPN-style status line, the active
+ * relay header and the primary connect/disconnect action.
  *
- * The status row reads "● STATUS … auto select relay" until the tunnel is up. Once
- * connected it names the session instead, like the iOS widget's connected face:
- * the relay's name and country flag, its class badge, and a ticking uptime
- * clock on the trailing edge. A failed connect adds the reason on its own line
- * under the row, so it is readable without opening the debug console.
+ * The status line pairs a shield icon with an uppercase PROTECTED /
+ * UNPROTECTED label and the live session timer. While connected, the line
+ * beneath it names the active relay ("Connected to …") with its flag and
+ * class badge; while disconnected it names the broker's automatic choice.
  *
- * The connect button narrates the whole connection lifecycle instead of
- * flipping between two labels:
+ * The button narrates the whole connection lifecycle instead of flipping
+ * between two labels:
  *
- *  - disconnected/failed: outlined, "CONNECT";
- *  - preparing/connecting: a green disc grows out of the exact point the user
- *    tapped (clipped by the button), creeping towards ~85% while the tunnel
- *    is negotiated, with the live status as the label;
- *  - connected: the fill snaps to 100% — a solid green button, "DISCONNECT";
+ *  - disconnected/failed: royal blue, "Quick Connect";
+ *  - preparing/connecting: a lighter blue disc grows out of the exact point
+ *    the user tapped (clipped by the button), creeping towards ~85% while the
+ *    tunnel is negotiated, with the live status as the label;
+ *  - connected: the fill snaps to 100% and the label becomes "Disconnect";
  *  - disconnecting: the fill drains back toward the last tap point.
  *
- * Label/icon are rendered twice (green for the unfilled base, dark for the
- * green fill) and crossfaded as the disc passes underneath them, so the text
- * stays legible at every fill level. All animations ride the native driver
- * (transform scale + opacity only).
+ * All animations ride the native driver (transform scale + opacity only).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -39,10 +35,9 @@ import { statusLabel, useStrings, type Strings } from '../i18n';
 import type { ConnectionStatus, NativeVpnState } from '../native/types';
 import { monoFont, palette, tokens } from '../theme';
 import { countryFlag } from './countryFlag';
-import { PowerIcon } from './Icons';
+import { PowerIcon, ShieldIcon } from './Icons';
 import { RelayClassBadge } from './RelayClassBadge';
 import { SessionTimer } from './SessionTimer';
-import { StatusDot } from './StatusDot';
 
 export interface ConnectCardProps {
   status: ConnectionStatus;
@@ -64,14 +59,14 @@ export interface ConnectCardProps {
 function buttonLabel(s: Strings, status: ConnectionStatus): string {
   switch (status) {
     case 'connected':
-      return s.actionDisconnect;
+      return s.actionDisconnectClean;
     case 'preparing':
     case 'connecting':
     case 'disconnecting':
-      return statusLabel(s, status).toUpperCase();
+      return statusLabel(s, status);
     case 'disconnected':
     case 'failed':
-      return s.actionConnect;
+      return s.actionQuickConnect;
   }
 }
 
@@ -120,7 +115,9 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
       }
       // The button resized (window resize on iPad / iPhone Duo): keep the anchor but
       // re-stretch the disc so a full fill still reaches every corner.
-      setFillGeometry(current => (current == null ? current : geometryFor(current.x, current.y)));
+      setFillGeometry(current =>
+        current == null ? current : geometryFor(current.x, current.y),
+      );
     },
     [geometryFor],
   );
@@ -130,7 +127,9 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
       // Anchor the fill at the touch point — but never move a disc that is
       // mid-growth (cancel taps while connecting would make it jump).
       if (!isWorking) {
-        setFillGeometry(geometryFor(event.nativeEvent.locationX, event.nativeEvent.locationY));
+        setFillGeometry(
+          geometryFor(event.nativeEvent.locationX, event.nativeEvent.locationY),
+        );
       }
     },
     [isWorking, geometryFor],
@@ -139,7 +138,7 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
   // Drive the fill from the connection lifecycle.
   useEffect(() => {
     if (status === 'preparing' || status === 'connecting') {
-      // Connect may also start from a map marker or a recents pill — without
+      // Connect may also start from a map marker or a quick-access row — without
       // a button tap the disc grows from the center.
       setFillGeometry(current => {
         if (current != null) {
@@ -148,7 +147,6 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
         const { w, h } = sizeRef.current;
         return geometryFor(w / 2, h / 2);
       });
-      // Creep towards "almost there" while the tunnel is negotiated…
       Animated.timing(fill, {
         toValue: 0.85,
         duration: 9000,
@@ -156,7 +154,6 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
         useNativeDriver: true,
       }).start();
     } else if (status === 'connected') {
-      // …and complete the fill the moment the native side reports connected.
       Animated.timing(fill, {
         toValue: 1,
         duration: 420,
@@ -171,7 +168,6 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
         useNativeDriver: true,
       }).start();
     } else {
-      // disconnected / failed
       Animated.timing(fill, {
         toValue: 0,
         duration: 250,
@@ -182,46 +178,72 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
   }, [status, fill, geometryFor]);
 
   const label = buttonLabel(s, status);
-  // The dark copy fades in as the disc sweeps under the centered content.
-  const darkContentOpacity = fill.interpolate({
-    inputRange: [0, 0.45, 0.75, 1],
-    outputRange: [0, 0.1, 1, 1],
-  });
+  const protectionLabel = isConnected
+    ? s.statusProtected
+    : isWorking
+    ? statusLabel(s, status).toLocaleUpperCase()
+    : s.statusUnprotected;
 
   return (
     <View style={styles.card}>
       <View style={styles.statusRow}>
-        <StatusDot status={status} />
-        {isConnected && relayName != null ? (
-          <>
-            <Text
-              style={styles.sessionRelayText}
-              numberOfLines={1}
-              // The status word is not drawn in this state; keep it for screen readers.
-              accessibilityLabel={`${statusLabel(s, status)}: ${relayName}`}
-            >
-              {relayName}
-            </Text>
-            {relayCountryCode != null ? (
-              <Text style={styles.flag}>{countryFlag(relayCountryCode)}</Text>
-            ) : null}
-            {relayClass != null ? <RelayClassBadge nodeClass={relayClass} /> : null}
-            <View style={styles.rowFill} />
-            {connectedAtMs != null ? (
-              <SessionTimer connectedAtMs={connectedAtMs} style={styles.timerText} />
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Text style={styles.statusText} numberOfLines={1} ellipsizeMode="tail">
-              {statusLabel(s, status).toUpperCase()}
-            </Text>
-            <Text style={styles.relayText} numberOfLines={1}>
-              {relayName ?? s.relayAuto}
-            </Text>
-          </>
-        )}
+        <ShieldIcon
+          color={isConnected ? palette.terminalGreen : palette.muted}
+          size={19}
+          strokeWidth={2}
+        />
+        <View
+          style={[
+            styles.statusBadge,
+            isConnected && styles.statusBadgeOn,
+            status === 'failed' && styles.statusBadgeFailed,
+          ]}
+        >
+          <Text
+            style={[
+              styles.statusText,
+              isConnected && styles.statusTextProtected,
+              status === 'failed' && styles.statusTextFailed,
+            ]}
+            numberOfLines={1}
+          >
+            {protectionLabel}
+          </Text>
+        </View>
+        <View style={styles.rowFill} />
+        {isConnected && connectedAtMs != null ? (
+          <SessionTimer
+            connectedAtMs={connectedAtMs}
+            style={styles.timerText}
+          />
+        ) : null}
       </View>
+
+      {isConnected ? (
+        <View style={styles.relayRow}>
+          <Text style={styles.connectedPrefix}>{s.connectedToLabel}</Text>
+          <Text
+            style={styles.sessionRelayText}
+            numberOfLines={1}
+            // The status word is drawn above; keep the full sentence for screen readers.
+            accessibilityLabel={`${statusLabel(s, status)}: ${
+              relayName ?? s.autoRelayTitle
+            }`}
+          >
+            {relayName ?? s.autoRelayTitle}
+          </Text>
+          {relayCountryCode != null ? (
+            <Text style={styles.flag}>{countryFlag(relayCountryCode)}</Text>
+          ) : null}
+          {relayClass != null ? (
+            <RelayClassBadge nodeClass={relayClass} />
+          ) : null}
+        </View>
+      ) : (
+        <Text style={styles.relayText} numberOfLines={1}>
+          {relayName ?? s.relayAuto}
+        </Text>
+      )}
 
       {status === 'failed' && errorText != null && errorText.length > 0 ? (
         <Text
@@ -240,7 +262,7 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
         onPress={onToggle}
         style={({ pressed }) => [
           styles.button,
-          isConnected && styles.buttonConnectedGlow,
+          isConnected && styles.buttonConnected,
           pressed && styles.buttonPressed,
         ]}
         accessibilityRole="button"
@@ -263,59 +285,48 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
           />
         ) : null}
         <View style={styles.buttonContent} pointerEvents="none">
-          <PowerIcon color={palette.terminalGreen} size={18} strokeWidth={2.2} />
-          <Text style={styles.buttonLabelGreen}>{label}</Text>
+          <PowerIcon color={palette.white} size={18} strokeWidth={2.2} />
+          <Text style={styles.buttonLabel}>{label}</Text>
         </View>
-        <Animated.View
-          style={[styles.buttonContentOverlay, { opacity: darkContentOpacity }]}
-          pointerEvents="none"
-        >
-          <PowerIcon color={palette.onGreenText} size={18} strokeWidth={2.2} />
-          <Text style={styles.buttonLabelDark}>{label}</Text>
-        </Animated.View>
       </Pressable>
-
     </View>
   );
 });
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: tokens.radiusLg,
-    backgroundColor: tokens.glass,
-    borderWidth: 1,
-    borderColor: tokens.glassBorder,
-    padding: 18,
-    gap: 14,
+    gap: 10,
   },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
+  },
+  statusBadge: {
+    borderRadius: 7,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    backgroundColor: 'rgba(140, 151, 171, 0.12)',
+  },
+  statusBadgeOn: {
+    backgroundColor: 'rgba(0, 210, 106, 0.14)',
+  },
+  statusBadgeFailed: {
+    backgroundColor: 'rgba(255, 107, 122, 0.12)',
   },
   statusText: {
-    color: palette.bodyText,
+    color: palette.muted,
     fontFamily: monoFont,
-    fontWeight: 'bold',
+    fontWeight: '700',
     fontSize: 12,
-    letterSpacing: 1.5,
-    // Yoga's default flexShrink is 0 — without this, a verbose localized status would
-    // squeeze the flex:1 relay line down to a bare ellipsis on narrow screens; sharing
-    // the shrink keeps it readable.
+    letterSpacing: 1.6,
     flexShrink: 1,
   },
-  // Connected: the relay's name leads the row. It is the only part that gives way on a
-  // narrow screen — the flag, badge and clock keep their width.
-  sessionRelayText: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
-    fontWeight: 'bold',
-    fontSize: 13,
-    flexShrink: 1,
+  statusTextProtected: {
+    color: palette.terminalGreen,
   },
-  flag: {
-    fontSize: 14,
-    marginLeft: -4,
+  statusTextFailed: {
+    color: palette.consoleError,
   },
   rowFill: {
     flex: 1,
@@ -326,12 +337,33 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },
-  relayText: {
-    flex: 1,
-    textAlign: 'right',
-    color: palette.relayLine,
+  relayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  connectedPrefix: {
+    color: palette.dimText,
     fontFamily: monoFont,
-    fontSize: 12,
+    fontSize: 13,
+    flexShrink: 0,
+  },
+  // Connected: the relay's name leads the line and is the only part that gives way.
+  sessionRelayText: {
+    color: palette.bodyText,
+    fontFamily: monoFont,
+    fontWeight: '700',
+    fontSize: 15,
+    flexShrink: 1,
+  },
+  flag: {
+    fontSize: 14,
+    marginLeft: -2,
+  },
+  relayText: {
+    color: palette.dimText,
+    fontFamily: monoFont,
+    fontSize: 13,
   },
   errorText: {
     color: palette.consoleError,
@@ -339,60 +371,39 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
   },
-  // Outlined base at every stage; the green disc growing inside it is what
-  // turns it into the "solid" connected button.
   button: {
-    height: 56,
+    height: 54,
     borderRadius: tokens.radiusMd,
-    borderWidth: 1.5,
-    borderColor: palette.terminalGreen,
-    backgroundColor: 'rgba(101, 245, 138, 0.08)',
+    backgroundColor: palette.nordBlue,
     overflow: 'hidden',
     justifyContent: 'center',
-  },
-  buttonConnectedGlow: {
-    shadowColor: tokens.glow,
-    shadowOpacity: 1,
+    shadowColor: palette.nordBlue,
+    shadowOpacity: 0.45,
     shadowRadius: 14,
-    shadowOffset: { width: 0, height: 0 },
+    shadowOffset: { width: 0, height: 6 },
     elevation: 6,
   },
+  buttonConnected: {
+    backgroundColor: palette.nordBlueDark,
+  },
   buttonPressed: {
-    opacity: 0.85,
+    opacity: 0.88,
   },
   fillDisc: {
     position: 'absolute',
-    backgroundColor: palette.terminalGreen,
+    backgroundColor: palette.nordBlue,
   },
   buttonContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 9,
   },
-  buttonContentOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  buttonLabelGreen: {
-    color: palette.terminalGreen,
+  buttonLabel: {
+    color: palette.white,
     fontFamily: monoFont,
-    fontSize: 14,
-    fontWeight: '900',
-    letterSpacing: 2,
-  },
-  buttonLabelDark: {
-    color: palette.onGreenText,
-    fontFamily: monoFont,
-    fontSize: 14,
-    fontWeight: '900',
-    letterSpacing: 2,
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: 0.2,
   },
 });

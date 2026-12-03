@@ -3,66 +3,88 @@ import { Platform } from 'react-native';
 import type { ConnectionStatus } from './native/types';
 
 /**
- * Terminal-green-on-black palette, hex-for-hex from the production Compose UI
- * (contract §5). ALL text in the app renders in `monoFont`.
+ * NordVPN-style dark palette: deep navy map canvas, dark slate sheet surfaces,
+ * royal-blue primary actions and emerald protection accents.
+ *
+ * The historical key names (terminalGreen, screen, panel …) are kept so every
+ * existing screen inherits the reskin from this one file.
  */
 export const palette = {
-  /** Screen background. */
-  screen: '#030604',
-  /** Panel/card background. */
-  panel: '#07110B',
-  /** All 1dp panel borders (dim green). */
-  borderDim: '#294F35',
-  /** Titles, accents, buttons, markers, icons. */
-  terminalGreen: '#65F58A',
-  /** Body text. */
-  bodyText: '#D8FFE0',
+  /** Map canvas / app background. */
+  screen: '#0B1220',
+  /** Bottom-sheet and card surface. */
+  panel: '#141B29',
+  /** All 1dp panel borders (subtle navy). */
+  borderDim: '#1F293D',
+  /** Protected-state emerald accent: badge, pin, connected controls. */
+  terminalGreen: '#00D26A',
+  /** Primary text. */
+  bodyText: '#FFFFFF',
   /** Subtitle / dim / footer text. */
-  dimText: '#7DA989',
+  dimText: '#8C97AB',
   /** Relay line text. */
-  relayLine: '#A5F2B5',
+  relayLine: '#C3CCDB',
   /** Text on green buttons. */
-  onGreenText: '#061008',
-  /** Console error text. */
-  consoleError: '#FFA0A0',
+  onGreenText: '#04140A',
+  /** Error text. */
+  consoleError: '#FF6B7A',
   /** Map chip text in the FAILED state. */
-  chipFailedText: '#FFC0C0',
-  /** Map chip background: panel black at 80% alpha (Compose 0xCC07110B -> RN #RRGGBBAA). */
-  chipBackground: '#07110BCC',
-  /** FAB container. */
-  fabBackground: '#0D1C12',
+  chipFailedText: '#FFA0AA',
+  /** Map chip background: panel slate at 90% alpha. */
+  chipBackground: '#141B29E6',
+  /** Elevated chip / FAB container. */
+  fabBackground: '#182234',
+
+  /** NordVPN signature royal/electric blue for primary actions. */
+  nordBlue: '#3E5FFF',
+  /** Pressed / gradient-end shade of the primary blue. */
+  nordBlueDark: '#2C46D6',
+  /** World-map landmass silhouette. */
+  mapLand: '#152036',
+  /** World-map coastline hairline. */
+  mapCoast: '#1F2B42',
+  /** Disconnected / unprotected status tint. */
+  muted: '#8C97AB',
+  /** Destructive action tint (disconnect accents). */
+  danger: '#FF5C6C',
+  /** Pure white for wordmarks and primary button labels. */
+  white: '#FFFFFF',
 } as const;
 
-/** Every text element is monospace, exactly like the production app. */
-export const monoFont = Platform.select({ ios: 'Menlo', default: 'monospace' });
+/** Product typography: clean system sans, as NordVPN uses. */
+export const appFont = Platform.select({
+  ios: 'System',
+  default: 'sans-serif',
+});
+
+/** Backwards-compatible alias used across the existing screens. */
+export const monoFont = appFont;
 
 /**
- * Product design tokens layered on top of the terminal palette. The hex
- * palette above stays byte-for-byte identical to production; everything the
- * redesigned shell adds (glass surfaces, glows, radii, tab bar) lives here so
- * a future reskin only touches this block.
+ * Design tokens layered on top of the palette. Surfaces, glows, radii and
+ * shell measurements live here so a future reskin only touches this block.
  */
 export const tokens = {
-  /** Translucent panel used for cards floating over the map. */
-  glass: 'rgba(7, 17, 11, 0.86)',
-  /** Denser glass for the tab bar (map stays faintly visible beneath). */
-  glassDense: 'rgba(3, 6, 4, 0.92)',
-  /** Hairline borders on glass surfaces. */
-  glassBorder: 'rgba(41, 79, 53, 0.9)',
-  /** Neon glow color (iOS shadowColor; borders/rings elsewhere). */
-  glow: 'rgba(101, 245, 138, 0.55)',
+  /** Translucent sheet/card surface floating over the map. */
+  glass: 'rgba(20, 27, 41, 0.94)',
+  /** Denser glass for the tab bar. */
+  glassDense: '#0B1220',
+  /** Hairline borders on surfaces. */
+  glassBorder: '#1F293D',
+  /** Emerald glow (iOS shadowColor; borders/rings elsewhere). */
+  glow: 'rgba(0, 210, 106, 0.55)',
   /** Softer glow for idle/ambient elements. */
-  glowSoft: 'rgba(101, 245, 138, 0.25)',
+  glowSoft: 'rgba(0, 210, 106, 0.25)',
   /** Status-dot color while connecting/preparing/disconnecting. */
-  working: '#EAF565',
-  /** Volunteer relay-class badge (orange sibling of the neon green/amber family). */
+  working: '#F5B84B',
+  /** Volunteer relay-class badge. */
   volunteer: '#F5A565',
   /** Corner radii. */
   radiusSm: 10,
-  radiusMd: 16,
-  radiusLg: 22,
+  radiusMd: 12,
+  radiusLg: 24,
   /** Fixed tab-bar content height (safe-area inset is added below it). */
-  tabBarHeight: 62,
+  tabBarHeight: 68,
   /**
    * Fixed width of the tab bar when it runs as a navigation rail (wide layout).
    * Wide enough for the longest tab label in any language on one line.
@@ -92,6 +114,6 @@ export function statusDotColor(status: ConnectionStatus): string {
     case 'failed':
       return palette.consoleError;
     case 'disconnected':
-      return palette.dimText;
+      return palette.muted;
   }
 }

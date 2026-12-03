@@ -10,7 +10,7 @@
  *    rotate/tilt stay disabled to keep the HUD framing;
  *  - one GeoJSON feature per region — a broker-served exit location, so
  *    markers are city-level where the broker knows the city — rendered as
- *    halo circle (r18 @ 0.18), core circle (r6, 2px #04140A stroke), a ring
+ *    halo circle (r18 @ 0.18), core circle (r6, 2px #0B1220 stroke), a ring
  *    (connected relay only), a count
  *    symbol layer (11pt "Open Sans Semibold", green with dark halo, offset
  *    [0, -1.6]) and a "City, Country" label below the dot (10pt, hidden on
@@ -36,6 +36,7 @@ import {
 import { AppConfig } from '../config';
 import { useStrings } from '../i18n';
 import type { ExitNodeRegion } from '../model/exitNode';
+import { palette } from '../theme';
 
 const NODE_SOURCE = 'openrung-exit-nodes';
 const NODE_HALO_LAYER = 'openrung-exit-nodes-halo';
@@ -44,25 +45,26 @@ const NODE_COUNT_LAYER = 'openrung-exit-nodes-count';
 const NODE_RING_LAYER = 'openrung-exit-nodes-ring';
 const NODE_LABEL_LAYER = 'openrung-exit-nodes-label';
 
-const NODE_GREEN = '#65F58A';
-const NODE_STROKE = '#04140A';
-const CONNECTED_CORE = '#D8FFE0';
+const NODE_GREEN = palette.terminalGreen;
+const NODE_IDLE = '#4E5E7D';
+const NODE_STROKE = palette.screen;
+const CONNECTED_CORE = '#EAFFF2';
 
-// Dark neon basemap palette: black ocean, faintly-shaded green land, neon-green borders.
-const OCEAN_COLOR = '#030604'; // app backdrop, so the map blends edge-to-edge
-const LAND_COLOR = '#65F58A'; // brand green, drawn translucent (see opacity)
-const LAND_FILL_OPACITY = 0.12;
-const LAND_OUTLINE_COLOR = '#65F58A'; // neon-green coastlines / country borders
+// NordVPN basemap: deep-navy ocean with crisp slate landmass silhouettes.
+const OCEAN_COLOR = palette.screen;
+const LAND_COLOR = palette.mapLand;
+const LAND_FILL_OPACITY = 1;
+const LAND_OUTLINE_COLOR = palette.mapCoast;
 
-// Asia-Pacific overview the map opens to (centred over the East/South-East Asian seas).
-const ASIA_PACIFIC_CENTER: [number, number] = [116, 18];
-const ASIA_PACIFIC_ZOOM = 2.2;
-const MIN_ZOOM = 1.2;
+// World overview the map opens to, matching NordVPN's global map hero.
+const WORLD_CENTER: [number, number] = [12, 18];
+const WORLD_ZOOM = 0.7;
+const MIN_ZOOM = 0.4;
 const MAX_ZOOM = 4.8;
 
 // Module-level constants for every static Layer/Camera/hitbox prop: fresh object literals per
 // render would make RN re-diff (and potentially re-push) all map-layer props on each pass.
-const INITIAL_VIEW_STATE = { center: ASIA_PACIFIC_CENTER, zoom: ASIA_PACIFIC_ZOOM };
+const INITIAL_VIEW_STATE = { center: WORLD_CENTER, zoom: WORLD_ZOOM };
 const NODE_HITBOX = { top: 28, right: 28, bottom: 28, left: 28 };
 /**
  * A paint value that differs for the feature standing for the connected relay (its `connected`
@@ -72,21 +74,26 @@ function whenConnected<T extends number | string>(
   connected: T,
   otherwise: T,
 ): ['case', ['boolean', ['get', string], boolean], T, T] {
-  return ['case', ['boolean', ['get', 'connected'], false], connected, otherwise];
+  return [
+    'case',
+    ['boolean', ['get', 'connected'], false],
+    connected,
+    otherwise,
+  ];
 }
 const HALO_OUTER_PAINT = {
   'circle-radius': whenConnected(30, 27),
   'circle-color': NODE_GREEN,
-  'circle-opacity': whenConnected(0.22, 0.07),
+  'circle-opacity': whenConnected(0.22, 0.05),
 };
 const HALO_PAINT = {
   'circle-radius': 18,
   'circle-color': NODE_GREEN,
-  'circle-opacity': 0.18,
+  'circle-opacity': whenConnected(0.18, 0.06),
 };
 const CORE_PAINT = {
-  'circle-radius': 6,
-  'circle-color': whenConnected(CONNECTED_CORE, NODE_GREEN),
+  'circle-radius': whenConnected(6, 5),
+  'circle-color': whenConnected(CONNECTED_CORE, NODE_IDLE),
   'circle-stroke-color': NODE_STROKE,
   'circle-stroke-width': 2,
 };
@@ -107,7 +114,7 @@ const COUNT_LAYOUT = {
   'text-ignore-placement': true,
 };
 const COUNT_PAINT = {
-  'text-color': NODE_GREEN,
+  'text-color': whenConnected(NODE_GREEN, palette.relayLine),
   'text-halo-color': NODE_STROKE,
   'text-halo-width': 1.4,
 };
@@ -122,10 +129,10 @@ const LABEL_LAYOUT = {
 const CONNECTED_CAMERA_MS = 1000;
 const NO_CAMERA_STOP = {};
 const LABEL_PAINT = {
-  'text-color': NODE_GREEN,
+  'text-color': whenConnected(NODE_GREEN, palette.relayLine),
   'text-halo-color': NODE_STROKE,
   'text-halo-width': 1.2,
-  'text-opacity': 0.9,
+  'text-opacity': 0.85,
 };
 
 /**
@@ -140,7 +147,10 @@ export function exitNodeFeatures(
   connectedLngLat: readonly [number, number] | null,
 ) {
   const [longitude, latitude] = connectedLngLat ?? [];
-  const point = (coordinates: [number, number], properties: Record<string, unknown>) => ({
+  const point = (
+    coordinates: [number, number],
+    properties: Record<string, unknown>,
+  ) => ({
     type: 'Feature' as const,
     geometry: { type: 'Point' as const, coordinates },
     properties,
@@ -150,7 +160,9 @@ export function exitNodeFeatures(
       code: region.countryCode,
       name: region.countryName,
       count: region.nodeCount,
-      label: region.city ? `${region.city}, ${region.countryName}` : region.countryName,
+      label: region.city
+        ? `${region.city}, ${region.countryName}`
+        : region.countryName,
       connected: region.longitude === longitude && region.latitude === latitude,
     }),
   );
@@ -159,7 +171,9 @@ export function exitNodeFeatures(
     latitude != null &&
     !features.some(feature => feature.properties.connected === true)
   ) {
-    features.push(point([longitude, latitude], { count: '', label: '', connected: true }));
+    features.push(
+      point([longitude, latitude], { count: '', label: '', connected: true }),
+    );
   }
   return { type: 'FeatureCollection' as const, features };
 }
@@ -197,14 +211,21 @@ export function ExitNodeMap({
           type: 'fill',
           source: 'maplibre',
           'source-layer': 'countries',
-          paint: { 'fill-color': LAND_COLOR, 'fill-opacity': LAND_FILL_OPACITY },
+          paint: {
+            'fill-color': LAND_COLOR,
+            'fill-opacity': LAND_FILL_OPACITY,
+          },
         },
         {
           id: 'land-outline',
           type: 'line',
           source: 'maplibre',
           'source-layer': 'countries',
-          paint: { 'line-color': LAND_OUTLINE_COLOR, 'line-width': 1.0, 'line-opacity': 0.85 },
+          paint: {
+            'line-color': LAND_OUTLINE_COLOR,
+            'line-width': 1.0,
+            'line-opacity': 0.85,
+          },
         },
       ],
     }),
@@ -231,7 +252,11 @@ export function ExitNodeMap({
     () =>
       connectedCenter == null
         ? NO_CAMERA_STOP
-        : { center: connectedCenter, duration: CONNECTED_CAMERA_MS, easing: 'ease' as const },
+        : {
+            center: connectedCenter,
+            duration: CONNECTED_CAMERA_MS,
+            easing: 'ease' as const,
+          },
     [connectedCenter],
   );
 
@@ -278,12 +303,26 @@ export function ExitNodeMap({
         // Generous hit box around the dot (production queries a 28px-padded square).
         hitbox={NODE_HITBOX}
       >
-        <Layer id={`${NODE_HALO_LAYER}-outer`} type="circle" paint={HALO_OUTER_PAINT} />
+        <Layer
+          id={`${NODE_HALO_LAYER}-outer`}
+          type="circle"
+          paint={HALO_OUTER_PAINT}
+        />
         <Layer id={NODE_HALO_LAYER} type="circle" paint={HALO_PAINT} />
         <Layer id={NODE_CORE_LAYER} type="circle" paint={CORE_PAINT} />
         <Layer id={NODE_RING_LAYER} type="circle" paint={RING_PAINT} />
-        <Layer id={NODE_COUNT_LAYER} type="symbol" layout={COUNT_LAYOUT} paint={COUNT_PAINT} />
-        <Layer id={NODE_LABEL_LAYER} type="symbol" layout={LABEL_LAYOUT} paint={LABEL_PAINT} />
+        <Layer
+          id={NODE_COUNT_LAYER}
+          type="symbol"
+          layout={COUNT_LAYOUT}
+          paint={COUNT_PAINT}
+        />
+        <Layer
+          id={NODE_LABEL_LAYER}
+          type="symbol"
+          layout={LABEL_LAYOUT}
+          paint={LABEL_PAINT}
+        />
       </GeoJSONSource>
     </MapLibreMap>
   );

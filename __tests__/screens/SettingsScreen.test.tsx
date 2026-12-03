@@ -36,7 +36,12 @@ jest.mock('../../src/state/useVpnState', () => ({
     isConnected: false,
     // Only the slice SettingsScreen reads from state; the update row stays hidden at tier 'none'.
     state: {
-      update: { tier: 'none', latestVersion: null, verified: false, notice: null },
+      update: {
+        tier: 'none',
+        latestVersion: null,
+        verified: false,
+        notice: null,
+      },
     },
   }),
 }));
@@ -266,7 +271,9 @@ describe('SettingsScreen speed test link', () => {
           typeof node.props.onPress === 'function',
       )
       .find(node =>
-        node.findAllByType(Text).some(text => text.props.children === 'Speed test'),
+        node
+          .findAllByType(Text)
+          .some(text => text.props.children === 'Speed test'),
       )!;
   }
 
@@ -283,11 +290,15 @@ describe('SettingsScreen speed test link', () => {
     const tree = await renderSettings();
     const labels = labelsOf(tree);
 
-    expect(labels.indexOf('DIAGNOSTICS')).toBeLessThan(labels.indexOf('Speed test'));
+    expect(labels.indexOf('DIAGNOSTICS')).toBeLessThan(
+      labels.indexOf('Speed test'),
+    );
     expect(labels).toContain('Connect first to measure the tunnel');
     expect(labels).not.toContain('Opens fast.com in your browser');
     expect(speedTestRow(tree).props.disabled).toBe(true);
-    expect(speedTestRow(tree).props.accessibilityState).toEqual({ disabled: true });
+    expect(speedTestRow(tree).props.accessibilityState).toEqual({
+      disabled: true,
+    });
     expect(openURL).not.toHaveBeenCalled();
 
     openURL.mockRestore();
@@ -317,22 +328,29 @@ describe('SettingsScreen speed test link', () => {
 });
 
 describe('AboutScreen links', () => {
-  it('opens the privacy policy from the About tab', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  it('keeps only the brand and the open-source licenses entry', async () => {
+    const onOpenLicenses = jest.fn();
     let tree: ReactTestRenderer.ReactTestRenderer | undefined;
     await ReactTestRenderer.act(async () => {
       tree = ReactTestRenderer.create(
-        <AboutScreen onOpenLicenses={jest.fn()} />,
+        <AboutScreen onOpenLicenses={onOpenLicenses} />,
       );
     });
 
-    await ReactTestRenderer.act(async () => {
-      findButton(tree!, 'Privacy policy').props.onPress();
-      await Promise.resolve();
-    });
+    const labels = tree!.root
+      .findAllByType(Text)
+      .map(text => text.props.children)
+      .filter((label): label is string => typeof label === 'string');
+    expect(labels).toContain('A NET');
+    expect(labels).toContain('Open-source licenses');
+    expect(labels).not.toContain('Privacy policy');
+    expect(labels).not.toContain('Donate');
+    expect(labels).not.toContain('FOLLOW US');
 
-    expect(openURL).toHaveBeenCalledWith('https://www.openrung.org/privacy');
-    openURL.mockRestore();
+    await ReactTestRenderer.act(async () => {
+      findButton(tree!, 'Open-source licenses').props.onPress();
+    });
+    expect(onOpenLicenses).toHaveBeenCalledTimes(1);
     await unmount(tree!);
   });
 });

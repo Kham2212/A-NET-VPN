@@ -6,7 +6,14 @@
  * float over the map.
  */
 import React from 'react';
-import { Pressable, StyleSheet, StyleProp, Text, View, ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  StyleProp,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
 
 import { useStrings, type Strings } from '../i18n';
 import type { HomeViewMode } from '../model/exitNode';
@@ -30,7 +37,11 @@ const SEGMENTS: SegmentSpec[] = [
   { mode: 'list', Icon: ListIcon, label: s => s.viewToggleList },
 ];
 
-export function ViewModeToggle({ mode, onChange, style }: ViewModeToggleProps): React.JSX.Element {
+export function ViewModeToggle({
+  mode,
+  onChange,
+  style,
+}: ViewModeToggleProps): React.JSX.Element {
   const s = useStrings();
 
   return (
@@ -52,7 +63,13 @@ export function ViewModeToggle({ mode, onChange, style }: ViewModeToggleProps): 
             accessibilityLabel={label(s)}
           >
             <Icon color={tint} size={13} strokeWidth={2.2} />
-            <Text style={[styles.label, { color: tint }, isActive && styles.labelActive]}>
+            <Text
+              style={[
+                styles.label,
+                { color: tint },
+                isActive && styles.labelActive,
+              ]}
+            >
               {label(s).toUpperCase()}
             </Text>
           </Pressable>
@@ -82,7 +99,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   segmentActive: {
-    backgroundColor: 'rgba(101, 245, 138, 0.12)',
+    backgroundColor: 'rgba(0, 210, 106, 0.12)',
   },
   label: {
     fontFamily: monoFont,

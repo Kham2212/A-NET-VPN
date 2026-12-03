@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-ar/strings.xml`; missing keys fall back to English. */
 export const ar: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: 'اتصال',
   actionDisconnect: 'قطع الاتصال',
   readyLog: 'جاهز. اضغط على «اتصال» للتوجيه عبر مُرحّل.',
@@ -30,15 +30,30 @@ export const ar: Partial<Strings> = {
   statusFailed: 'فشل',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: 'الرئيسية',
+  tabHome: 'VPN',
   tabSettings: 'الإعدادات',
-  tabAbout: 'من نحن',
+  tabAbout: 'حول',
+  tabStats: 'الإحصاءات',
+  actionQuickConnect: 'اتصال سريع',
+  actionDisconnectClean: 'قطع الاتصال',
+  statusProtected: 'محمي',
+  statusUnprotected: 'غير محمي',
+  connectedToLabel: 'متصل بـ',
+  quickAccessTitle: 'وصول سريع',
+  quickAccessSubtitle: 'المرحّلات',
+  autoRelayTitle: 'اختيار أفضل مرحّل تلقائيًا',
+  autoRelaySubtitle: 'أسرع خادم متاح',
+  statsTitle: 'الإحصاءات',
+  statsSession: 'الجلسة',
+  statsRelay: 'المرحّل',
+  statsLocation: 'الموقع',
+  statsRelaysOnline: 'المرحّلات المتصلة',
+  statsNoActiveSession: 'لا توجد جلسة نشطة',
   aboutTitle: 'من نحن',
   relayAuto: 'اختيار المرحّل تلقائيًا',
   widgetStatusDisconnected: 'غير\nمتصل',
   widgetName: 'اتصال سريع',
-  widgetDescription:
-    'اتصل بمرحّل يتم اختياره تلقائيًا من الشاشة الرئيسية.',
+  widgetDescription: 'اتصل بمرحّل يتم اختياره تلقائيًا من الشاشة الرئيسية.',
   relayClassOfficial: 'رسمي',
   relayClassVolunteer: 'متطوع',
   settingsGeneralHeader: 'عام',
@@ -97,11 +112,9 @@ export const ar: Partial<Strings> = {
   shareAppStoreTitle: 'مشاركة OpenRung',
   shareAppStoreSubtitle:
     'أرسل رابط App Store ليتمكّن الآخرون من تثبيت OpenRung.',
-  shareAppStoreMessage:
-    'احصل على OpenRung من App Store:',
+  shareAppStoreMessage: 'احصل على OpenRung من App Store:',
   shareAppStoreErrorTitle: 'تعذّرت مشاركة OpenRung',
-  shareAppStoreErrorBody:
-    'تعذّرت مشاركة رابط App Store. حاول مرة أخرى.',
+  shareAppStoreErrorBody: 'تعذّرت مشاركة رابط App Store. حاول مرة أخرى.',
 
   // Home overlay and about screen.
   homeTagline: 'شبكة المُرحّلات',
@@ -173,19 +186,25 @@ export const ar: Partial<Strings> = {
   // Desktop client only: the local proxy rows in Settings (DesktopProxySection).
   desktopProxyHeader: 'الوكيل المحلي',
   desktopProxyEndpointTitle: 'العنوان',
-  desktopProxyEndpointConnected: (endpoint: string) => `${endpoint} · متاح الآن`,
-  desktopProxyEndpointIdle: (endpoint: string) => `${endpoint} · متاح عند الاتصال`,
+  desktopProxyEndpointConnected: (endpoint: string) =>
+    `${endpoint} · متاح الآن`,
+  desktopProxyEndpointIdle: (endpoint: string) =>
+    `${endpoint} · متاح عند الاتصال`,
   desktopProxyPreparing: 'جارٍ تجهيز عنوان الوكيل المحلي…',
   desktopProxyPersistenceTitle: 'ثبات العنوان',
   desktopShellIntegrationTitle: 'تكامل الطرفية',
   desktopShellEnableTitle: 'التفعيل في هذه الطرفية',
   desktopShellEnableSubtitle: 'يحافظ على قيم الوكيل الحالية وحالة عدم التعيين.',
-  desktopShellEnableRequiresConnection: 'اتصل بـ OpenRung قبل التفعيل في هذه الطرفية.',
+  desktopShellEnableRequiresConnection:
+    'اتصل بـ OpenRung قبل التفعيل في هذه الطرفية.',
   desktopShellRestoreTitle: 'استعادة هذه الطرفية',
-  desktopShellRestoreSubtitle: 'شغّله بعد قطع الاتصال أو الفشل أو الإغلاق أو التعطل.',
+  desktopShellRestoreSubtitle:
+    'شغّله بعد قطع الاتصال أو الفشل أو الإغلاق أو التعطل.',
   desktopTunModeTitle: 'وضع TUN',
-  desktopTunModeSubtitleOff: 'متوقف. تمر عبر OpenRung التطبيقات التي تستخدم وكيل النظام فقط.',
-  desktopTunModeSubtitleOn: 'مفعّل. تمر كل حركة البيانات من هذا الجهاز عبر OpenRung.',
+  desktopTunModeSubtitleOff:
+    'متوقف. تمر عبر OpenRung التطبيقات التي تستخدم وكيل النظام فقط.',
+  desktopTunModeSubtitleOn:
+    'مفعّل. تمر كل حركة البيانات من هذا الجهاز عبر OpenRung.',
   desktopTunModeRestartNote: 'تفعيله يعيد تشغيل OpenRung بصلاحيات المسؤول.',
   desktopTunModeRequiresDisconnect: 'اقطع الاتصال لتغيير الوضع.',
   actionCopy: 'نسخ',

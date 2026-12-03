@@ -17,16 +17,30 @@ export interface RelayClassBadgeProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function RelayClassBadge({ nodeClass, style }: RelayClassBadgeProps): React.JSX.Element {
+export function RelayClassBadge({
+  nodeClass,
+  style,
+}: RelayClassBadgeProps): React.JSX.Element {
   const { strings, languageTag } = useLanguage();
   const official = nodeClass === 'foundation';
-  const label = official ? strings.relayClassOfficial : strings.relayClassVolunteer;
+  const label = official
+    ? strings.relayClassOfficial
+    : strings.relayClassVolunteer;
   return (
-    <View style={[styles.badge, official ? styles.badgeOfficial : styles.badgeVolunteer, style]}>
+    <View
+      style={[
+        styles.badge,
+        official ? styles.badgeOfficial : styles.badgeVolunteer,
+        style,
+      ]}
+    >
       {/* Locale-aware uppercasing (Turkish i -> İ, not I); screen readers get the
           natural-case word rather than the all-caps render form. */}
       <Text
-        style={[styles.label, official ? styles.labelOfficial : styles.labelVolunteer]}
+        style={[
+          styles.label,
+          official ? styles.labelOfficial : styles.labelVolunteer,
+        ]}
         accessibilityLabel={label}
       >
         {label.toLocaleUpperCase(resolveLanguage(languageTag))}
@@ -45,7 +59,7 @@ const styles = StyleSheet.create({
   },
   badgeOfficial: {
     borderColor: palette.terminalGreen,
-    backgroundColor: 'rgba(101, 245, 138, 0.10)',
+    backgroundColor: 'rgba(0, 210, 106, 0.10)',
   },
   badgeVolunteer: {
     borderColor: tokens.volunteer,

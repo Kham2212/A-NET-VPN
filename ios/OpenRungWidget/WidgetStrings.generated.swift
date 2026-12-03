@@ -6,7 +6,7 @@ enum WidgetStringTables {
     static let keys: [String] = ["appName", "actionConnect", "actionDisconnect", "widgetStatusDisconnected", "statusConnecting", "statusConnected", "statusDisconnecting", "statusFailed", "widgetName", "widgetDescription"]
     static let tables: [String: [String: String]] = [
         "en": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "CONNECT",
             "actionDisconnect": "DISCONNECT",
             "widgetStatusDisconnected": "Not\nconnected",
@@ -18,7 +18,7 @@ enum WidgetStringTables {
             "widgetDescription": "Connect to an automatically chosen relay from your home screen.",
         ],
         "zh-CN": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "连接",
             "actionDisconnect": "断开连接",
             "widgetStatusDisconnected": "未连接",
@@ -30,7 +30,7 @@ enum WidgetStringTables {
             "widgetDescription": "从主屏幕连接到自动选择的中继。",
         ],
         "zh-TW": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "連線",
             "actionDisconnect": "中斷連線",
             "widgetStatusDisconnected": "未連線",
@@ -42,7 +42,7 @@ enum WidgetStringTables {
             "widgetDescription": "從主畫面連線至自動選擇的中繼。",
         ],
         "fa": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "اتصال",
             "actionDisconnect": "قطع اتصال",
             "widgetStatusDisconnected": "متصل\nنیست",
@@ -54,7 +54,7 @@ enum WidgetStringTables {
             "widgetDescription": "از صفحهٔ اصلی به رله‌ای که به‌طور خودکار انتخاب می‌شود متصل شوید.",
         ],
         "ru": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "ПОДКЛЮЧИТЬ",
             "actionDisconnect": "ОТКЛЮЧИТЬ",
             "widgetStatusDisconnected": "Не\nподключено",
@@ -66,7 +66,7 @@ enum WidgetStringTables {
             "widgetDescription": "Подключайтесь к автоматически выбранному реле с главного экрана.",
         ],
         "ar": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "اتصال",
             "actionDisconnect": "قطع الاتصال",
             "widgetStatusDisconnected": "غير\nمتصل",
@@ -78,7 +78,7 @@ enum WidgetStringTables {
             "widgetDescription": "اتصل بمرحّل يتم اختياره تلقائيًا من الشاشة الرئيسية.",
         ],
         "tr": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "BAĞLAN",
             "actionDisconnect": "BAĞLANTIYI KES",
             "widgetStatusDisconnected": "Bağlı\ndeğil",
@@ -90,7 +90,7 @@ enum WidgetStringTables {
             "widgetDescription": "Ana ekrandan otomatik seçilen bir röleye bağlanın.",
         ],
         "vi": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "KẾT NỐI",
             "actionDisconnect": "NGẮT KẾT NỐI",
             "widgetStatusDisconnected": "Chưa\nkết nối",
@@ -102,7 +102,7 @@ enum WidgetStringTables {
             "widgetDescription": "Kết nối tới relay được chọn tự động ngay từ màn hình chính.",
         ],
         "my": [
-            "appName": "OpenRung",
+            "appName": "A NET",
             "actionConnect": "ချိတ်ဆက်မည်",
             "actionDisconnect": "ချိတ်ဆက်မှု ဖြုတ်မည်",
             "widgetStatusDisconnected": "ချိတ်ဆက်မှု\nပြတ်နေသည်",

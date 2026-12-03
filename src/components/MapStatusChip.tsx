@@ -1,13 +1,20 @@
 /**
  * Directory-status chip in the home header (top-right):
- *  - loading  -> "locating available exit nodes…"          (#D8FFE0)
+ *  - loading  -> "locating available exit nodes…"          (#FFFFFF)
  *  - failed   -> "couldn't load exit nodes — tap to retry"  (#FFC0C0, tappable)
- *  - loaded+0 -> "no exit nodes available right now"        (#D8FFE0, tappable)
+ *  - loaded+0 -> "no exit nodes available right now"        (#FFFFFF, tappable)
  *  - else     -> "● %d relays online", behind the connect card's connected dot
  * 6dp-rounded, 80%-alpha panel background, 10x6dp padding, 12sp mono.
  */
 import React from 'react';
-import { Pressable, StyleSheet, StyleProp, Text, View, ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  StyleProp,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
 
 import { useStrings } from '../i18n';
 import type { DirectoryStatus } from '../model/exitNode';
@@ -36,10 +43,10 @@ export const MapStatusChip = React.memo(function MapStatusChipComponent({
   const text = isLoading
     ? s.mapLoading
     : isFailed
-      ? s.mapFailed
-      : isEmptyLoaded
-        ? s.mapNoNodes
-        : s.mapRelaysOnline(relayCount);
+    ? s.mapFailed
+    : isEmptyLoaded
+    ? s.mapNoNodes
+    : s.mapRelaysOnline(relayCount);
   const canRetry = isFailed || isEmptyLoaded;
 
   const label = (
@@ -51,7 +58,11 @@ export const MapStatusChip = React.memo(function MapStatusChipComponent({
 
   if (canRetry) {
     return (
-      <Pressable onPress={onRetry} style={[styles.chip, style]} accessibilityRole="button">
+      <Pressable
+        onPress={onRetry}
+        style={[styles.chip, style]}
+        accessibilityRole="button"
+      >
         {label}
       </Pressable>
     );

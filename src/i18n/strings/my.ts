@@ -2,7 +2,7 @@ import type { Strings } from './en';
 
 /** Ported from `res/values-my/strings.xml`; missing keys fall back to English. */
 export const my: Partial<Strings> = {
-  appName: 'OpenRung',
+  appName: 'A NET',
   actionConnect: 'ချိတ်ဆက်မည်',
   actionDisconnect: 'ချိတ်ဆက်မှု ဖြုတ်မည်',
   readyLog:
@@ -32,9 +32,25 @@ export const my: Partial<Strings> = {
   statusFailed: 'မအောင်မြင်ပါ',
 
   // Redesigned shell (tabs / about / section headers).
-  tabHome: 'ပင်မ',
+  tabHome: 'VPN',
   tabSettings: 'ဆက်တင်များ',
-  tabAbout: 'ကျွန်ုပ်တို့အကြောင်း',
+  tabAbout: 'အကြောင်း',
+  tabStats: 'စာရင်းအင်း',
+  actionQuickConnect: 'အမြန်ချိတ်ဆက်မည်',
+  actionDisconnectClean: 'ချိတ်ဆက်မှု ဖြုတ်မည်',
+  statusProtected: 'ကာကွယ်ပြီး',
+  statusUnprotected: 'ကာကွယ်မထားပါ',
+  connectedToLabel: 'ချိတ်ဆက်ထားသည်',
+  quickAccessTitle: 'အမြန်ဝင်ရောက်မှု',
+  quickAccessSubtitle: 'ရီလေးများ',
+  autoRelayTitle: 'အကောင်းဆုံး ရီလေးကို အလိုအလျောက် ရွေးပါ',
+  autoRelaySubtitle: 'ရနိုင်သော အမြန်ဆုံး ဆာဗာ',
+  statsTitle: 'စာရင်းအင်း',
+  statsSession: 'ဆက်ရှင်',
+  statsRelay: 'ရီလေး',
+  statsLocation: 'တည်နေရာ',
+  statsRelaysOnline: 'အွန်လိုင်း ရီလေးများ',
+  statsNoActiveSession: 'လက်ရှိ ဆက်ရှင် မရှိပါ',
   aboutTitle: 'ကျွန်ုပ်တို့အကြောင်း',
   relayAuto: 'relay အလိုအလျောက် ရွေးချယ်',
   widgetStatusDisconnected: 'ချိတ်ဆက်မှု\nပြတ်နေသည်',
@@ -104,11 +120,9 @@ export const my: Partial<Strings> = {
   shareAppStoreTitle: 'OpenRung ကို မျှဝေပါ',
   shareAppStoreSubtitle:
     'OpenRung ကို ထည့်သွင်းနိုင်ရန် App Store လင့်ခ်ကို ပေးပို့ပါ။',
-  shareAppStoreMessage:
-    'App Store တွင် OpenRung ကို ရယူပါ –',
+  shareAppStoreMessage: 'App Store တွင် OpenRung ကို ရယူပါ –',
   shareAppStoreErrorTitle: 'OpenRung ကို မျှဝေ၍မရပါ',
-  shareAppStoreErrorBody:
-    'App Store လင့်ခ်ကို မျှဝေ၍မရပါ။ ထပ်မံကြိုးစားပါ။',
+  shareAppStoreErrorBody: 'App Store လင့်ခ်ကို မျှဝေ၍မရပါ။ ထပ်မံကြိုးစားပါ။',
 
   // Home overlay and about screen.
   homeTagline: 'ရီလေး ကွန်ရက်',
@@ -187,20 +201,26 @@ export const my: Partial<Strings> = {
   // Desktop client only: the local proxy rows in Settings (DesktopProxySection).
   desktopProxyHeader: 'ဒေသတွင်း ပရောက်စီ',
   desktopProxyEndpointTitle: 'လိပ်စာ',
-  desktopProxyEndpointConnected: (endpoint: string) => `${endpoint} · ယခု အသုံးပြုနိုင်သည်`,
-  desktopProxyEndpointIdle: (endpoint: string) => `${endpoint} · ချိတ်ဆက်ထားစဉ် အသုံးပြုနိုင်သည်`,
+  desktopProxyEndpointConnected: (endpoint: string) =>
+    `${endpoint} · ယခု အသုံးပြုနိုင်သည်`,
+  desktopProxyEndpointIdle: (endpoint: string) =>
+    `${endpoint} · ချိတ်ဆက်ထားစဉ် အသုံးပြုနိုင်သည်`,
   desktopProxyPreparing: 'ဒေသတွင်း ပရောက်စီ လိပ်စာကို ပြင်ဆင်နေသည်…',
   desktopProxyPersistenceTitle: 'လိပ်စာ တည်မြဲမှု',
   desktopShellIntegrationTitle: 'Shell ပေါင်းစည်းမှု',
   desktopShellEnableTitle: 'ဤ shell တွင် ဖွင့်ရန်',
-  desktopShellEnableSubtitle: 'ရှိပြီးသား ပရောက်စီတန်ဖိုးများနှင့် မသတ်မှတ်ထားသော အခြေအနေကို ထိန်းသိမ်းထားသည်။',
-  desktopShellEnableRequiresConnection: 'ဤ shell တွင် မဖွင့်မီ OpenRung ကို ချိတ်ဆက်ပါ။',
+  desktopShellEnableSubtitle:
+    'ရှိပြီးသား ပရောက်စီတန်ဖိုးများနှင့် မသတ်မှတ်ထားသော အခြေအနေကို ထိန်းသိမ်းထားသည်။',
+  desktopShellEnableRequiresConnection:
+    'ဤ shell တွင် မဖွင့်မီ OpenRung ကို ချိတ်ဆက်ပါ။',
   desktopShellRestoreTitle: 'ဤ shell ကို ပြန်လည်ရယူရန်',
-  desktopShellRestoreSubtitle: 'ချိတ်ဆက်မှုဖြတ်ပြီးနောက်၊ မအောင်မြင်ပါက၊ ထွက်ပြီးနောက် သို့မဟုတ် ပျက်ကျပြီးနောက် လုပ်ဆောင်ပါ။',
+  desktopShellRestoreSubtitle:
+    'ချိတ်ဆက်မှုဖြတ်ပြီးနောက်၊ မအောင်မြင်ပါက၊ ထွက်ပြီးနောက် သို့မဟုတ် ပျက်ကျပြီးနောက် လုပ်ဆောင်ပါ။',
   desktopTunModeTitle: 'TUN မုဒ်',
   desktopTunModeSubtitleOff:
     'ပိတ်ထားသည်။ စနစ်ပရောက်စီကို သုံးသော အက်ပ်များသာ OpenRung မှတစ်ဆင့် သွားသည်။',
-  desktopTunModeSubtitleOn: 'ဖွင့်ထားသည်။ ဤစက်မှ ဒေတာအားလုံး OpenRung မှတစ်ဆင့် သွားသည်။',
+  desktopTunModeSubtitleOn:
+    'ဖွင့်ထားသည်။ ဤစက်မှ ဒေတာအားလုံး OpenRung မှတစ်ဆင့် သွားသည်။',
   desktopTunModeRestartNote:
     'ဖွင့်လိုက်ပါက OpenRung ကို စီမံခန့်ခွဲသူအခွင့်အရေးဖြင့် ပြန်လည်စတင်မည်။',
   desktopTunModeRequiresDisconnect: 'မုဒ်ပြောင်းရန် ချိတ်ဆက်မှုကို ဖြတ်ပါ။',

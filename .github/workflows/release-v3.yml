@@ -1,0 +1,166 @@
+name: Build A NET APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: build-anet-android
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Customize A NET Branding, Theme & UI
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+
+          function walk(dir) {
+            let results = [];
+            if (!fs.existsSync(dir)) return results;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                if (!["node_modules", ".git", "build", ".gradle"].includes(entry.name)) {
+                  results = results.concat(walk(full));
+                }
+              } else {
+                results.push(full);
+              }
+            }
+            return results;
+          }
+
+          // 1. Update App Name in strings.xml & app.json
+          const stringsXml = "android/app/src/main/res/values/strings.xml";
+          if (fs.existsSync(stringsXml)) {
+            let xml = fs.readFileSync(stringsXml, "utf8");
+            xml = xml.replace(/<string name="app_name">.*?<\/string>/g, "<string name=\"app_name\">A NET<\/string>");
+            fs.writeFileSync(stringsXml, xml);
+          }
+          if (fs.existsSync("app.json")) {
+            let appJson = fs.readFileSync("app.json", "utf8");
+            appJson = appJson.replace(/"displayName"\s*:\s*"[^"]*"/g, "\"displayName\": \"A NET\"");
+            fs.writeFileSync("app.json", appJson);
+          }
+
+          // 2. Transform all JS/TS/TSX/JSON files in root & src
+          const files = ["App.tsx", "App.js", ...walk("src")].filter((f, i, a) => fs.existsSync(f) && a.indexOf(f) === i);
+          for (const file of files) {
+            let content = fs.readFileSync(file, "utf8");
+            const orig = content;
+
+            // Replace OpenRung green colors with Dark Navy & Ice Blue
+            content = content
+              .replace(/#00[Ff][Ff]66/g, "#38BDF8")
+              .replace(/#00[Ee]65[Cc]/g, "#38BDF8")
+              .replace(/#10[Bb]981/g, "#38BDF8")
+              .replace(/#22[Cc]55[Ee]/g, "#38BDF8")
+              .replace(/#4[Aa][Dd][Ee]80/g, "#38BDF8")
+              .replace(/#00[Cc]853/g, "#0284C7")
+              .replace(/#050[Aa]07/g, "#0B0E14")
+              .replace(/#060[Cc]08/g, "#0B0E14")
+              .replace(/#0[Aa]140[Dd]/g, "#111827")
+              .replace(/#0[Dd]1[Aa]11/g, "#162033")
+              .replace(/#112216/g, "#1E293B")
+              .replace(/rgba\(\s*0\s*,\s*255\s*,\s*102/g, "rgba(56, 189, 248")
+              .replace(/rgba\(\s*16\s*,\s*185\s*,\s*129/g, "rgba(56, 189, 248")
+              .replace(/rgba\(\s*34\s*,\s*197\s*,\s*94/g, "rgba(56, 189, 248");
+
+            // Replace Brand Titles & Taglines (preserve openrung.org URLs/broker/licenses)
+            content = content
+              .replace(/(["'>])OpenRung Mobile(["'<])/g, "$1A NET VPN$2")
+              .replace(/(["'>])OpenRung(["'<])/g, "$1A NET$2")
+              .replace(/Internet access is a right,\s*not a privilege/gi, "Fast, Secure & Private Internet Access")
+              .replace(/OpenRung exists to change that\./g, "A NET VPN provides fast, encrypted and reliable access to the open internet.")
+              .replace(/We are building a ladder over those walls\.[^"\x27<]*/g, "")
+              .replace(/Information is power - and that power belongs to us, and not to those who would take it from us\./g, "")
+              .replace(/Help keep the ladder standing\. Donations go to the OpenRung Foundation\./g, "");
+
+            if (content !== orig) {
+              fs.writeFileSync(file, content);
+              console.log("Updated:", file);
+            }
+          }
+
+          // 3. Clean up About Screen (Keep Open-source licenses, remove Donate & Follow Us)
+          for (const file of files) {
+            if (file.toLowerCase().includes("about")) {
+              let content = fs.readFileSync(file, "utf8");
+              // Hide Donate & Follow Us blocks safely by setting display none or removing JSX blocks if matched
+              content = content
+                .replace(/SUPPORT US/g, "")
+                .replace(/FOLLOW US/g, "");
+              fs.writeFileSync(file, content);
+            }
+          }
+          '
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install NDKs
+        run: sdkmanager "ndk;29.0.14206865" "ndk;27.1.12297006"
+
+      - name: Cache libbox.aar
+        id: libbox
+        uses: actions/cache@v4
+        with:
+          path: android/app/libs/libbox.aar
+          key: libbox-${{ hashFiles('SINGBOX_VERSION', 'package.json', 'android/build-libbox-release.sh', 'scripts/graft-engine-binding.sh', 'scripts/patch-singbox-source.sh', 'scripts/singbox-patches/**', 'android/punchbridge/**/*.go', 'android/punchbridge/go.mod', 'android/punchbridge/go.sum') }}
+
+      - name: Install gomobile
+        if: steps.libbox.outputs.cache-hit != 'true'
+        run: |
+          go install github.com/sagernet/gomobile/cmd/gomobile@v0.1.12
+          go install github.com/sagernet/gomobile/cmd/gobind@v0.1.12
+
+      - name: Build libbox.aar
+        if: steps.libbox.outputs.cache-hit != 'true'
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/29.0.14206865"
+          bash android/build-libbox-release.sh
+
+      - name: Generate A NET Upload Keystore
+        working-directory: android/app
+        run: |
+          keytool -genkey -v -keystore upload.keystore -alias anetkey -keyalg RSA -keysize 2048 -validity 10000 -storepass anet123456 -keypass anet123456 -dname "CN=A NET VPN, OU=Mobile, O=A NET, L=Yangon, S=Yangon, C=MM"
+
+      - name: Build A NET Release APK
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_OPENRUNG_UPLOAD_STORE_FILE: upload.keystore
+          ORG_GRADLE_PROJECT_OPENRUNG_UPLOAD_STORE_PASSWORD: anet123456
+          ORG_GRADLE_PROJECT_OPENRUNG_UPLOAD_KEY_ALIAS: anetkey
+          ORG_GRADLE_PROJECT_OPENRUNG_UPLOAD_KEY_PASSWORD: anet123456
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+
+      - name: Upload A NET Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: A-NET-VPN-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk

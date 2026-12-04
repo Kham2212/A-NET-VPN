@@ -25,8 +25,17 @@ export const defaultAds = {
 };
 export type AdsConfig = typeof defaultAds;
 
+export const defaultSupport = {
+  enabled: true,
+  title: 'Buy me a coffee',
+  subtitle: 'Support A NET VPN via Telegram (@Kham_Jai)',
+  url: 'https://t.me/Kham_Jai',
+};
+export type SupportConfig = typeof defaultSupport;
+
 export interface RemoteConfig {
   ads: AdsConfig;
+  support: SupportConfig;
   maintenance: RemoteMessage | null;
   notice: RemoteNotice | null;
 }
@@ -38,6 +47,7 @@ const emptyConfig: RemoteConfig = {
   maintenance: null,
   notice: null,
   ads: defaultAds,
+  support: defaultSupport,
 };
 let state: RemoteState = { ...emptyConfig, loading: false };
 let initialized = false;
@@ -66,6 +76,7 @@ export function parseRemoteConfig(value: unknown): RemoteConfig {
     maintenance?.enabled === true;
   const noticeEnabled = root.showNotice === true || notice?.enabled === true;
   const ads = record(root.ads);
+  const support = record(root.support);
   const positive = (candidate: unknown, fallback: number, max: number) =>
     typeof candidate === 'number' &&
     Number.isSafeInteger(candidate) &&
@@ -74,6 +85,18 @@ export function parseRemoteConfig(value: unknown): RemoteConfig {
       ? candidate
       : fallback;
   return {
+    support: {
+      enabled:
+        typeof support?.enabled === 'boolean'
+          ? support.enabled
+          : defaultSupport.enabled,
+      title: text(support?.title, defaultSupport.title),
+      subtitle: text(support?.subtitle, defaultSupport.subtitle),
+      url:
+        typeof support?.url === 'string'
+          ? support.url.trim()
+          : defaultSupport.url,
+    },
     ads: {
       enabled: ads?.enabled === true,
       unityGameId: text(ads?.unityGameId, defaultAds.unityGameId),

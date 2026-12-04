@@ -34,6 +34,7 @@ test('parses supported maintenance and notice shapes with maintenance taking pri
     }),
   ).toEqual({
     ads: remote.defaultAds,
+    support: remote.defaultSupport,
     maintenance: { title: 'Work', message: 'Soon' },
     notice: {
       title: 'News',
@@ -50,7 +51,12 @@ test('parses supported maintenance and notice shapes with maintenance taking pri
   });
   expect(
     remote.parseRemoteConfig({ maintenance: 'true', showNotice: 1 }),
-  ).toEqual({ maintenance: null, notice: null, ads: remote.defaultAds });
+  ).toEqual({
+    maintenance: null,
+    notice: null,
+    ads: remote.defaultAds,
+    support: remote.defaultSupport,
+  });
   expect(() => remote.parseRemoteConfig(null)).toThrow();
 });
 
@@ -107,4 +113,36 @@ test.each([
 ])('fails open on bad response %#', async result => {
   globalThis.fetch = jest.fn().mockResolvedValue(result);
   expect(await remote.remoteConnectionAllowed()).toBe(true);
+});
+
+test('support defaults, overrides and an explicitly empty URL are preserved', () => {
+  expect(remote.parseRemoteConfig({}).support).toEqual(remote.defaultSupport);
+  expect(
+    remote.parseRemoteConfig({
+      support: {
+        enabled: false,
+        title: 'Help',
+        subtitle: 'Thank you',
+        url: '  https://example.org/help  ',
+      },
+    }).support,
+  ).toEqual({
+    enabled: false,
+    title: 'Help',
+    subtitle: 'Thank you',
+    url: 'https://example.org/help',
+  });
+  expect(remote.parseRemoteConfig({ support: { url: '  ' } }).support.url).toBe(
+    '',
+  );
+  expect(
+    remote.parseRemoteConfig({ support: { enabled: 'false', url: null } })
+      .support,
+  ).toEqual(remote.defaultSupport);
+});
+
+test('offline launch retains the default support card', async () => {
+  globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+  await remote.initializeRemoteConfig();
+  expect(remote.getRemoteConfig().support).toEqual(remote.defaultSupport);
 });

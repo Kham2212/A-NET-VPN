@@ -190,3 +190,158 @@ test('session expiry writes remain ordered and recover after a storage error', a
   await Promise.all([first, second, third]);
   expect(write.mock.calls).toEqual([[100], [200], [300]]);
 });
+
+test('parses a custom interstitial placement with the documented default', () => {
+  expect(parseRemoteConfig({}).ads.interstitialPlacementId).toBe(
+    'BP_Interstitial_Android',
+  );
+  expect(
+    parseRemoteConfig({ ads: { interstitialPlacementId: '  inter-custom  ' } })
+      .ads.interstitialPlacementId,
+  ).toBe('inter-custom');
+});
+
+test.each(['completed', 'skipped'] as const)(
+  'after rewarded no-fill an interstitial %s earns credit immediately',
+  async result => {
+    const bridge = {
+      loadRewardedAd: jest.fn(
+        async placement => placement === defaultAds.interstitialPlacementId,
+      ),
+      initialize: jest.fn(),
+      showRewardedResult: jest.fn().mockResolvedValue(result),
+      setSessionDeadline: jest.fn(),
+    };
+    const countdown = jest.fn();
+    const placements = jest.fn();
+    await expect(
+      requestRewarded(
+        defaultAds,
+        countdown,
+        () => true,
+        bridge,
+        undefined,
+        placements,
+      ),
+    ).resolves.toBe('completed');
+    expect(bridge.loadRewardedAd.mock.calls).toEqual([
+      [defaultAds.rewardedPlacementId],
+      [defaultAds.interstitialPlacementId],
+    ]);
+    expect(bridge.showRewardedResult).toHaveBeenCalledWith(
+      defaultAds.interstitialPlacementId,
+    );
+    expect(placements.mock.calls).toEqual([
+      [defaultAds.rewardedPlacementId],
+      [defaultAds.interstitialPlacementId],
+    ]);
+    expect(countdown).toHaveBeenLastCalledWith(null);
+  },
+);
+
+test('neither no-fill placement grants fallback before the full twenty seconds', async () => {
+  jest.useFakeTimers();
+  const bridge = {
+    loadRewardedAd: jest.fn().mockResolvedValue(false),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn(),
+    setSessionDeadline: jest.fn(),
+  };
+  const done = jest.fn();
+  const result = requestRewarded(
+    defaultAds,
+    jest.fn(),
+    () => true,
+    bridge,
+  ).then(done);
+  await jest.advanceTimersByTimeAsync(19_999);
+  expect(done).not.toHaveBeenCalled();
+  expect(bridge.loadRewardedAd).toHaveBeenCalledWith(
+    defaultAds.rewardedPlacementId,
+  );
+  expect(bridge.loadRewardedAd).toHaveBeenCalledWith(
+    defaultAds.interstitialPlacementId,
+  );
+  await jest.advanceTimersByTimeAsync(1);
+  await result;
+  expect(done).toHaveBeenCalledWith('fallback');
+  expect(bridge.showRewardedResult).not.toHaveBeenCalled();
+});
+
+test('a failed rewarded show attempts interstitial and a rewarded skip never does', async () => {
+  const bridge = {
+    loadRewardedAd: jest.fn().mockResolvedValue(true),
+    initialize: jest.fn(),
+    showRewardedResult: jest
+      .fn()
+      .mockResolvedValueOnce('unavailable')
+      .mockResolvedValueOnce('skipped'),
+    setSessionDeadline: jest.fn(),
+  };
+  await expect(
+    requestRewarded(defaultAds, jest.fn(), () => true, bridge),
+  ).resolves.toBe('completed');
+  expect(bridge.showRewardedResult.mock.calls).toEqual([
+    [defaultAds.rewardedPlacementId],
+    [defaultAds.interstitialPlacementId],
+  ]);
+  bridge.showRewardedResult.mockReset().mockResolvedValue('skipped');
+  await expect(
+    requestRewarded(defaultAds, jest.fn(), () => true, bridge),
+  ).resolves.toBe('skipped');
+  expect(bridge.showRewardedResult).toHaveBeenCalledTimes(1);
+});
+
+test('identical placement IDs do not turn a rewarded skip into credit', async () => {
+  const bridge = {
+    loadRewardedAd: jest.fn().mockResolvedValue(true),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn().mockResolvedValue('skipped'),
+    setSessionDeadline: jest.fn(),
+  };
+  const ads = {
+    ...defaultAds,
+    interstitialPlacementId: defaultAds.rewardedPlacementId,
+  };
+  await expect(
+    requestRewarded(ads, jest.fn(), () => true, bridge),
+  ).resolves.toBe('skipped');
+});
+
+test('a stalled rewarded load switches to interstitial within the same window', async () => {
+  jest.useFakeTimers();
+  const bridge = {
+    loadRewardedAd: jest.fn((placement: string) =>
+      placement === defaultAds.rewardedPlacementId
+        ? new Promise<boolean>(() => {})
+        : Promise.resolve(true),
+    ),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn().mockResolvedValue('skipped'),
+    setSessionDeadline: jest.fn(),
+  };
+  const result = requestRewarded(defaultAds, jest.fn(), () => true, bridge);
+  await jest.advanceTimersByTimeAsync(2500);
+  await expect(result).resolves.toBe('completed');
+  expect(bridge.showRewardedResult).toHaveBeenCalledWith(
+    defaultAds.interstitialPlacementId,
+  );
+});
+
+test('two completed interstitial views grant the configured multi-ad duration', async () => {
+  const bridge = {
+    loadRewardedAd: jest.fn(
+      async (placement: string) =>
+        placement === defaultAds.interstitialPlacementId,
+    ),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn().mockResolvedValue('skipped'),
+    setSessionDeadline: jest.fn(),
+  };
+  await expect(
+    earnMinutes(defaultAds, 2, () =>
+      requestRewarded(defaultAds, jest.fn(), () => true, bridge),
+    ),
+  ).resolves.toBe(360);
+  expect(bridge.showRewardedResult).toHaveBeenCalledTimes(2);
+});

@@ -39,8 +39,15 @@ export function useRewardedAccess(
   disconnect: () => Promise<void>,
 ) {
   const { ads, maintenance } = useRemoteConfig();
-  const { enabled, unityGameId, testMode, rewardedPlacementId } = ads;
+  const {
+    enabled,
+    unityGameId,
+    testMode,
+    rewardedPlacementId,
+    interstitialPlacementId,
+  } = ads;
   const [adStatus, setAdStatus] = useState('');
+  const [statusPlacement, setStatusPlacement] = useState(rewardedPlacementId);
   const [readyKey, setReadyKey] = useState('');
   const [expiresAt, setExpiresAt] = useState(deadline);
   const [now, setNow] = useState(Date.now);
@@ -77,13 +84,23 @@ export function useRewardedAccess(
         if (ok && active) {
           setReadyKey(key);
           bridge.loadRewardedAd(rewardedPlacementId).catch(() => {});
+          if (interstitialPlacementId !== rewardedPlacementId) {
+            bridge.loadRewardedAd(interstitialPlacementId).catch(() => {});
+          }
         }
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [adsEnabled, unityGameId, testMode, key, rewardedPlacementId]);
+  }, [
+    adsEnabled,
+    unityGameId,
+    testMode,
+    key,
+    rewardedPlacementId,
+    interstitialPlacementId,
+  ]);
 
   useEffect(() => {
     if (Platform.OS !== 'android') {
@@ -144,7 +161,7 @@ export function useRewardedAccess(
       if (pending) return;
       pending = true;
       try {
-        const status = await unityAds?.getRewardedStatus?.(rewardedPlacementId);
+        const status = await unityAds?.getRewardedStatus?.(statusPlacement);
         if (active) setAdStatus(status ?? 'STATUS_UNAVAILABLE');
       } catch {
         if (active) setAdStatus('STATUS_UNAVAILABLE');
@@ -158,7 +175,7 @@ export function useRewardedAccess(
       active = false;
       clearInterval(timer);
     };
-  }, [requesting, rewardedPlacementId]);
+  }, [requesting, statusPlacement]);
 
   const requestConnect = useCallback<Connect>(
     async (country, relayId) => {
@@ -216,7 +233,8 @@ export function useRewardedAccess(
         !cancelled.current &&
         current.unityGameId === unityGameId &&
         current.testMode === testMode &&
-        current.rewardedPlacementId === rewardedPlacementId
+        current.rewardedPlacementId === rewardedPlacementId &&
+        current.interstitialPlacementId === interstitialPlacementId
       );
     };
     let initializedSuccessfully = false;
@@ -235,6 +253,7 @@ export function useRewardedAccess(
           return Promise.resolve('unavailable');
         }
         setAdStatus(bridge ? '' : 'MODULE_NULL');
+        setStatusPlacement(rewardedPlacementId);
         setProgress({ index, count, deadline: null });
         return requestRewarded(
           ads,
@@ -246,6 +265,9 @@ export function useRewardedAccess(
           active,
           bridge,
           initialization,
+          placement => {
+            if (mounted.current) setStatusPlacement(placement);
+          },
         );
       });
       if (minutes > 0 && mayUseAds()) {
@@ -269,6 +291,9 @@ export function useRewardedAccess(
       }
       if (active() && initializedSuccessfully) {
         bridge?.loadRewardedAd(rewardedPlacementId).catch(() => {});
+        if (interstitialPlacementId !== rewardedPlacementId) {
+          bridge?.loadRewardedAd(interstitialPlacementId).catch(() => {});
+        }
       }
     }
   };

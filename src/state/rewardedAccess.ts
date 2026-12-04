@@ -48,37 +48,46 @@ export async function requestRewarded(
   active: () => boolean,
   bridge = unityAds,
   initialization?: Promise<boolean>,
+  onPlacement?: (placement: string) => void,
 ): Promise<AdResult | 'fallback'> {
   const deadline = Date.now() + 20_000;
+  const placements = [ads.rewardedPlacementId];
+  if (ads.interstitialPlacementId !== ads.rewardedPlacementId) {
+    placements.push(ads.interstitialPlacementId);
+  }
   while (active() && Date.now() < deadline) {
     const attempt = Date.now();
-    // The first call also checks the native preload cache.
-    const loading = Promise.resolve().then(async () => {
-      if (initialization && !(await initialization)) return false;
-      if (!active() || Date.now() >= deadline) return false;
-      return bridge?.loadRewardedAd(ads.rewardedPlacementId) ?? false;
-    });
-    const indicator = setTimeout(() => {
-      if (active()) onRequest(deadline);
-    }, 120);
-    const loaded = await loadWithin(
-      loading,
-      Math.min(2500, deadline - attempt),
-    );
-    clearTimeout(indicator);
-    if (!active()) {
-      return 'unavailable';
-    }
-    if (loaded && bridge && Date.now() < deadline) {
-      onRequest(null);
-      const result = await bridge
-        .showRewardedResult(ads.rewardedPlacementId)
-        .catch(() => 'unavailable' as const);
-      if (result !== 'unavailable') {
-        return result;
+    for (const placement of placements) {
+      if (!active() || Date.now() >= deadline) break;
+      onPlacement?.(placement);
+      // Each placement is allowed to use its own preloaded native cache.
+      const loading = Promise.resolve().then(async () => {
+        if (initialization && !(await initialization)) return false;
+        if (!active() || Date.now() >= deadline) return false;
+        return bridge?.loadRewardedAd(placement) ?? false;
+      });
+      const indicator = setTimeout(() => {
+        if (active()) onRequest(deadline);
+      }, 120);
+      const loaded = await loadWithin(
+        loading,
+        Math.min(2500, deadline - Date.now()),
+      );
+      clearTimeout(indicator);
+      if (!active()) {
+        return 'unavailable';
       }
+      if (loaded && bridge && Date.now() < deadline) {
+        onRequest(null);
+        const result = await bridge
+          .showRewardedResult(placement)
+          .catch(() => 'unavailable' as const);
+        if (result !== 'unavailable') {
+          return placement !== ads.rewardedPlacementId ? 'completed' : result;
+        }
+      }
+      onRequest(deadline);
     }
-    onRequest(deadline);
     const wait = Math.min(deadline - Date.now(), 2500 - (Date.now() - attempt));
     if (wait > 0) {
       await delay(wait);

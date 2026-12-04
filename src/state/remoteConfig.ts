@@ -17,6 +17,7 @@ export const defaultAds = {
   enabled: false,
   unityGameId: '800487776',
   rewardedPlacementId: 'BP_Rewarded_Android',
+  interstitialPlacementId: 'BP_Interstitial_Android',
   bannerPlacementId: 'BP_Banner_Android',
   testMode: false,
   sessionMinutesPerAd: 180,
@@ -103,6 +104,10 @@ export function parseRemoteConfig(value: unknown): RemoteConfig {
       rewardedPlacementId: text(
         ads?.rewardedPlacementId,
         defaultAds.rewardedPlacementId,
+      ),
+      interstitialPlacementId: text(
+        ads?.interstitialPlacementId,
+        defaultAds.interstitialPlacementId,
       ),
       bannerPlacementId:
         typeof ads?.bannerPlacementId === 'string'

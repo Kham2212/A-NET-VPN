@@ -12,8 +12,8 @@
  *    directory presentation (persisted, store.homeViewMode). In list mode a
  *    scrollable relay list fills the middle; the map stays mounted beneath it
  *    so toggling back keeps the camera position;
- *  - bottom stack: recents pills + the glass connect card, anchored above the
- *    tab bar.
+ *  - bottom stack: the glass connect card, country selector and recents,
+ *    anchored above the tab bar.
  *
  * All overlay containers use pointerEvents="box-none" so map gestures pass
  * through everywhere except the actual controls.
@@ -22,6 +22,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Animated,
   Linking,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -36,11 +37,22 @@ import { ExitNodeMap } from '../components/ExitNodeMap';
 import { MapStatusChip } from '../components/MapStatusChip';
 import { RecentsSection } from '../components/RecentsSection';
 import { RelayList } from '../components/RelayList';
+import { ServerSelector } from '../components/ServerSelector';
 import { UpdateBanner } from '../components/UpdateBanner';
 import { ViewModeToggle } from '../components/ViewModeToggle';
 import { APP_UPDATE_URL } from '../config';
-import { nativeErrorText, resolveLanguage, useLanguage, useStrings } from '../i18n';
-import { homeSidePanelWidth, layout, useTabSceneInsets, useWideLayout } from '../layout';
+import {
+  nativeErrorText,
+  resolveLanguage,
+  useLanguage,
+  useStrings,
+} from '../i18n';
+import {
+  homeSidePanelWidth,
+  layout,
+  useTabSceneInsets,
+  useWideLayout,
+} from '../layout';
 import { connectedRelayLngLat, sessionRecent } from '../model/exitNode';
 import { pickLocalizedText } from '../model/updateStatus';
 import {
@@ -63,9 +75,17 @@ function Wordmark(): React.JSX.Element {
     const loop = Animated.loop(
       Animated.sequence([
         Animated.delay(560),
-        Animated.timing(blink, { toValue: 0, duration: 60, useNativeDriver: true }),
+        Animated.timing(blink, {
+          toValue: 0,
+          duration: 60,
+          useNativeDriver: true,
+        }),
         Animated.delay(560),
-        Animated.timing(blink, { toValue: 1, duration: 60, useNativeDriver: true }),
+        Animated.timing(blink, {
+          toValue: 1,
+          duration: 60,
+          useNativeDriver: true,
+        }),
       ]),
     );
     loop.start();
@@ -75,7 +95,9 @@ function Wordmark(): React.JSX.Element {
   return (
     <View style={styles.wordmarkRow}>
       <Text style={styles.wordmark}>{s.appName}</Text>
-      <Animated.Text style={[styles.cursor, { opacity: blink }]}>▍</Animated.Text>
+      <Animated.Text style={[styles.cursor, { opacity: blink }]}>
+        ▍
+      </Animated.Text>
     </View>
   );
 }
@@ -127,10 +149,14 @@ export function MainScreen(): React.JSX.Element {
   } = useAppSelector(selectMainScreenState);
   const isConnected = status === 'connected';
   const isWorking =
-    status === 'preparing' || status === 'connecting' || status === 'disconnecting';
+    status === 'preparing' ||
+    status === 'connecting' ||
+    status === 'disconnecting';
   const isListMode = homeViewMode === 'list';
   // The flag, the map marker and the camera all come from the recents entry of this session.
-  const connectedRecent = isConnected ? sessionRecent(relayName, relayLabel, recents) : null;
+  const connectedRecent = isConnected
+    ? sessionRecent(relayName, relayLabel, recents)
+    : null;
   const relayCountryCode = connectedRecent?.countryCode ?? null;
   const connectedLngLat = useMemo(
     () => connectedRelayLngLat(connectedRecent, availableRegions),
@@ -190,7 +216,11 @@ export function MainScreen(): React.JSX.Element {
   const liveRelayIds = useMemo(
     () =>
       directoryStatus === 'loaded'
-        ? new Set(availableRegions.flatMap(region => region.relays.map(relay => relay.id)))
+        ? new Set(
+            availableRegions.flatMap(region =>
+              region.relays.map(relay => relay.id),
+            ),
+          )
         : null,
     [directoryStatus, availableRegions],
   );
@@ -207,7 +237,9 @@ export function MainScreen(): React.JSX.Element {
     });
   }, []);
 
-  const notice = update.notice;
+  // Retire the already-published 1.0.0 announcement, including cached manifests.
+  const notice =
+    update.notice?.id === '2026-11-release-1.0.0' ? null : update.notice;
   const onOpenNoticeUrl = useCallback(() => {
     if (notice?.url != null) {
       Linking.openURL(notice.url).catch(() => {
@@ -267,7 +299,11 @@ export function MainScreen(): React.JSX.Element {
   ) : null;
 
   const recentsSection = (
-    <RecentsSection recents={recents} liveRelayIds={liveRelayIds} onPress={onConnectRelay} />
+    <RecentsSection
+      recents={recents}
+      liveRelayIds={liveRelayIds}
+      onPress={onConnectRelay}
+    />
   );
 
   const connectCard = (
@@ -281,6 +317,21 @@ export function MainScreen(): React.JSX.Element {
       isConnected={isConnected}
       isWorking={isWorking}
       onToggle={onToggle}
+    />
+  );
+
+  const serverSelector = (
+    <ServerSelector
+      regions={availableRegions}
+      directoryStatus={directoryStatus}
+      selectedCountry={relayCountryCode}
+      selectedRelayId={connectedRecent?.relayId ?? null}
+      onAuto={() => {
+        prepareAndConnect(null).catch(() => {});
+      }}
+      onCountry={onConnectRegion}
+      onRelay={onConnectRelay}
+      onRetry={onRetryDirectory}
     />
   );
 
@@ -326,11 +377,14 @@ export function MainScreen(): React.JSX.Element {
         >
           {header}
           {banner}
-          <View style={styles.sidePanelControls}>
+          <ScrollView
+            style={styles.sidePanelScroll}
+            contentContainerStyle={styles.sidePanelControls}
+          >
             {connectCard}
+            {serverSelector}
             {recentsSection}
-          </View>
-          {relayList(styles.sidePanelList)}
+          </ScrollView>
         </View>
       </View>
     );
@@ -364,7 +418,11 @@ export function MainScreen(): React.JSX.Element {
         {header}
         {banner}
 
-        <ViewModeToggle mode={homeViewMode} onChange={setHomeViewMode} style={styles.viewToggle} />
+        <ViewModeToggle
+          mode={homeViewMode}
+          onChange={setHomeViewMode}
+          style={styles.viewToggle}
+        />
 
         {isListMode ? (
           relayList([styles.list, layout.column])
@@ -372,10 +430,24 @@ export function MainScreen(): React.JSX.Element {
           <View style={styles.spacer} pointerEvents="none" />
         )}
 
-        <View style={[styles.bottomStack, layout.column]} pointerEvents="box-none">
-          {recentsSection}
+        <ScrollView
+          style={[
+            layout.column,
+            styles.bottomScroll,
+            {
+              maxHeight: Math.max(
+                180,
+                frame.height - insets.top - insets.bottom - 150,
+              ),
+            },
+          ]}
+          contentContainerStyle={styles.bottomStack}
+          nestedScrollEnabled
+        >
           {connectCard}
-        </View>
+          {serverSelector}
+          {recentsSection}
+        </ScrollView>
       </View>
     </View>
   );
@@ -401,15 +473,11 @@ const styles = StyleSheet.create({
     borderRightWidth: StyleSheet.hairlineWidth,
     borderRightColor: tokens.glassBorder,
   },
-  sidePanelControls: {
+  sidePanelScroll: {
     marginTop: 24,
-    gap: 16,
   },
-  // Sized to its rows, scrolling once they outgrow the panel.
-  sidePanelList: {
-    flexGrow: 0,
-    flexShrink: 1,
-    marginTop: 20,
+  sidePanelControls: {
+    gap: 16,
   },
   overlay: {
     position: 'absolute',
@@ -469,6 +537,9 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
     marginVertical: 14,
+  },
+  bottomScroll: {
+    flexGrow: 0,
   },
   bottomStack: {
     gap: 14,

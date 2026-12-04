@@ -43,6 +43,13 @@ async function renderTexts(props: Partial<ConnectCardProps> = {}): Promise<strin
 }
 
 describe('ConnectCard', () => {
+  it('labels the connection state and quick connect action', async () => {
+    const disconnected = await renderTexts({ status: 'disconnected', relayName: null, isConnected: false });
+    expect(disconnected).toContain('UNPROTECTED');
+    expect(disconnected).toContain('QUICK CONNECT');
+    expect(await renderTexts()).toContain('PROTECTED');
+  });
+
   it('shows the connected relay name without a traffic-route footer', async () => {
     const text = await renderTexts();
     expect(text).toContain('proud-falcon');

@@ -68,6 +68,19 @@ export const zhCN: Partial<Strings> = {
 
   // List view (relay exit nodes).
   listContentDescription: '可用出口节点列表',
+  remoteRetry: '重试',
+  serverSection: '服务器',
+  serverAllCountries: '所有国家',
+  serverFastest: '最快服务器',
+  serverAutoSubtitle: '自动选择最佳中继',
+  serverSearch: '搜索国家或城市',
+  serverNoResults: '没有匹配的国家',
+  serverClose: '关闭',
+  serverCountryAuto: '自动连接',
+  serverRelayNumber: (number: number) => `中继 ${number}`,
+  serverProtected: '已受保护',
+  serverUnprotected: '未受保护',
+  serverQuickConnect: '快速连接',
   listRelayCount: (count: number) =>
     count === 1 ? '1 个中继' : `${count} 个中继`,
 

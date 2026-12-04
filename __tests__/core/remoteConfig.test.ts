@@ -1,0 +1,109 @@
+import type * as RemoteConfig from '../../src/state/remoteConfig';
+
+let remote: typeof RemoteConfig;
+beforeEach(() => {
+  jest.resetModules();
+  remote = require('../../src/state/remoteConfig');
+});
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+const response = (value: unknown) =>
+  ({ ok: true, json: async () => value } as Response);
+
+test('parses supported maintenance and notice shapes with maintenance taking priority in the UI', () => {
+  expect(
+    remote.parseRemoteConfig({ maintenance: true, message: 'Offline' })
+      .maintenance,
+  ).toEqual({ title: 'System Maintenance', message: 'Offline' });
+  expect(
+    remote.parseRemoteConfig({ isMaintenance: true }).maintenance?.title,
+  ).toBe('System Maintenance');
+  expect(
+    remote.parseRemoteConfig({
+      maintenance: { enabled: true, title: 'Work', message: 'Soon' },
+      notice: {
+        enabled: true,
+        title: 'News',
+        message: 'Hello',
+        buttonText: 'Go',
+        actionUrl: 'https://example.org',
+      },
+    }),
+  ).toEqual({
+    maintenance: { title: 'Work', message: 'Soon' },
+    notice: {
+      title: 'News',
+      message: 'Hello',
+      buttonText: 'Go',
+      actionUrl: 'https://example.org',
+    },
+  });
+  expect(remote.parseRemoteConfig({ showNotice: true }).notice).toEqual({
+    title: 'Notice',
+    message: '',
+    buttonText: 'OK',
+    actionUrl: '',
+  });
+  expect(
+    remote.parseRemoteConfig({ maintenance: 'true', showNotice: 1 }),
+  ).toEqual({ maintenance: null, notice: null });
+  expect(() => remote.parseRemoteConfig(null)).toThrow();
+});
+
+test('waits for launch configuration before allowing a connection and blocks maintenance', async () => {
+  let resolve!: (value: Response) => void;
+  globalThis.fetch = jest.fn(
+    () =>
+      new Promise<Response>(done => {
+        resolve = done;
+      }),
+  );
+  const first = remote.remoteConnectionAllowed();
+  const second = remote.remoteConnectionAllowed();
+  expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  resolve(response({ maintenance: { enabled: true } }));
+  expect(await first).toBe(false);
+  expect(await second).toBe(false);
+  expect(await remote.remoteConnectionAllowed()).toBe(false);
+});
+
+test('fails open on timeout, including when fetch ignores abort', async () => {
+  jest.useFakeTimers();
+  globalThis.fetch = jest.fn(() => new Promise<Response>(() => {}));
+  const allowed = remote.remoteConnectionAllowed();
+  await jest.advanceTimersByTimeAsync(5000);
+  expect(await allowed).toBe(true);
+  expect(jest.getTimerCount()).toBe(0);
+});
+
+test('failed retry retains maintenance and a successful retry releases the gate', async () => {
+  globalThis.fetch = jest
+    .fn()
+    .mockResolvedValueOnce(response({ isMaintenance: true }))
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(
+      response({ maintenance: { enabled: false }, notice: { enabled: true } }),
+    );
+  expect(await remote.remoteConnectionAllowed()).toBe(false);
+  await remote.refreshRemoteConfig();
+  expect(await remote.remoteConnectionAllowed()).toBe(false);
+  await remote.refreshRemoteConfig();
+  expect(await remote.remoteConnectionAllowed()).toBe(true);
+});
+
+test.each([
+  { ok: false, json: async () => ({ maintenance: true }) },
+  {
+    ok: true,
+    json: async () => {
+      throw new Error('invalid json');
+    },
+  },
+  { ok: true, json: async () => null },
+])('fails open on bad response %#', async result => {
+  globalThis.fetch = jest.fn().mockResolvedValue(result);
+  expect(await remote.remoteConnectionAllowed()).toBe(true);
+});

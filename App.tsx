@@ -31,6 +31,7 @@ import { DebugScreen } from './src/screens/DebugScreen';
 import { LicenseTextScreen } from './src/screens/LicenseTextScreen';
 import { LicensesScreen } from './src/screens/LicensesScreen';
 import { MainScreen } from './src/screens/MainScreen';
+import { StatsScreen } from './src/screens/StatsScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { SplitTunnelingScreen } from './src/screens/SplitTunnelingScreen';
 import { UpdateRequiredScreen } from './src/screens/UpdateRequiredScreen';
@@ -141,6 +142,8 @@ function AppRoutes(): React.JSX.Element {
       <View style={styles.scene}>
         {scene === 'home' ? (
           <MainScreen />
+        ) : scene === 'stats' ? (
+          <StatsScreen />
         ) : scene === 'settings' ? (
           <SettingsScreen
             onOpenDebug={() => setSubRoute('DEBUG')}
@@ -162,6 +165,7 @@ function AppRoutes(): React.JSX.Element {
         <>
           {/* Home stays mounted so the map keeps its camera and loaded tiles. */}
           <MainScreen />
+          {tab === 'stats' && <View style={styles.tabOverlay}><StatsScreen /></View>}
           {tab === 'settings' ? (
             <View style={styles.tabOverlay}>
               <SettingsScreen

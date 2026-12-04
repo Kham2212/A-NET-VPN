@@ -1,26 +1,4 @@
-/**
- * Floating glass control card anchored above the tab bar on the home screen:
- * a live status row and the primary connect action.
- *
- * The status row shows protection or connection progress and the session timer.
- * A second line names the connected relay and its class, or the automatic target
- * while disconnected. A failed connect adds the reason below the status.
- *
- * The connect button narrates the whole connection lifecycle instead of
- * flipping between two labels:
- *
- *  - disconnected/failed: outlined, "QUICK CONNECT";
- *  - preparing/connecting: a green disc grows out of the exact point the user
- *    tapped (clipped by the button), creeping towards ~85% while the tunnel
- *    is negotiated, with the live status as the label;
- *  - connected: the fill snaps to 100% — a solid green button, "DISCONNECT";
- *  - disconnecting: the fill drains back toward the last tap point.
- *
- * Label/icon are rendered twice (green for the unfilled base, dark for the
- * green fill) and crossfaded as the disc passes underneath them, so the text
- * stays legible at every fill level. All animations ride the native driver
- * (transform scale + opacity only).
- */
+/** VPN status and animated connect control. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -35,16 +13,16 @@ import {
 
 import { statusLabel, useStrings, type Strings } from '../i18n';
 import type { ConnectionStatus, NativeVpnState } from '../native/types';
-import { monoFont, palette, tokens } from '../theme';
+import { palette, vpnColors } from '../theme';
 import { countryFlag } from './countryFlag';
-import { PowerIcon } from './Icons';
+import { PowerIcon, ShieldIcon } from './Icons';
 import { RelayClassBadge } from './RelayClassBadge';
 import { SessionTimer } from './SessionTimer';
-import { StatusDot } from './StatusDot';
 
 export interface ConnectCardProps {
   status: ConnectionStatus;
   relayName: string | null;
+  relayLocation?: string | null;
   /** Connected relay's country (ISO 3166-1 alpha-2) for the flag; null when unknown. */
   relayCountryCode: string | null;
   /** Store stamp of the moment the tunnel entered 'connected'; null while down. */
@@ -83,6 +61,7 @@ interface FillGeometry {
 export const ConnectCard = React.memo(function ConnectCardComponent({
   status,
   relayName,
+  relayLocation,
   relayCountryCode,
   connectedAtMs,
   errorText,
@@ -184,6 +163,12 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
   }, [status, fill, geometryFor]);
 
   const label = buttonLabel(s, status);
+  const buttonTitle =
+    label === 'QUICK CONNECT'
+      ? 'Quick Connect'
+      : label === 'DISCONNECT'
+      ? 'Disconnect'
+      : label;
   // The dark copy fades in as the disc sweeps under the centered content.
   const darkContentOpacity = fill.interpolate({
     inputRange: [0, 0.45, 0.75, 1],
@@ -193,8 +178,15 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
   return (
     <View style={styles.card}>
       <View style={styles.statusRow}>
-        <StatusDot status={status} />
-        <Text style={styles.statusText} numberOfLines={1} ellipsizeMode="tail">
+        <ShieldIcon
+          size={17}
+          color={isConnected ? vpnColors.green : vpnColors.muted}
+        />
+        <Text
+          style={[styles.statusText, isConnected && styles.protected]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+        >
           {status === 'connected'
             ? s.serverProtected
             : status === 'disconnected'
@@ -209,14 +201,16 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
           />
         ) : null}
       </View>
-      {isConnected && relayName != null ? (
+      {isConnected ? (
         <View style={styles.statusRow}>
           <Text
             style={styles.sessionRelayText}
             numberOfLines={1}
-            accessibilityLabel={`${statusLabel(s, status)}: ${relayName}`}
+            accessibilityLabel={statusLabel(s, status)}
           >
-            {relayName}
+            {relayLocation
+              ? `Connected to ${relayLocation}`
+              : relayName ?? 'Connected to Auto Relay'}
           </Text>
           {relayCountryCode != null ? (
             <Text style={styles.flag}>{countryFlag(relayCountryCode)}</Text>
@@ -271,19 +265,15 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
           />
         ) : null}
         <View style={styles.buttonContent} pointerEvents="none">
-          <PowerIcon
-            color={palette.terminalGreen}
-            size={18}
-            strokeWidth={2.2}
-          />
-          <Text style={styles.buttonLabelGreen}>{label}</Text>
+          <PowerIcon color={vpnColors.text} size={18} strokeWidth={2.2} />
+          <Text style={styles.buttonLabelGreen}>{buttonTitle}</Text>
         </View>
         <Animated.View
           style={[styles.buttonContentOverlay, { opacity: darkContentOpacity }]}
           pointerEvents="none"
         >
-          <PowerIcon color={palette.onGreenText} size={18} strokeWidth={2.2} />
-          <Text style={styles.buttonLabelDark}>{label}</Text>
+          <PowerIcon color={vpnColors.text} size={18} strokeWidth={2.2} />
+          <Text style={styles.buttonLabelDark}>{buttonTitle}</Text>
         </Animated.View>
       </Pressable>
     </View>
@@ -292,12 +282,7 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: tokens.radiusLg,
-    backgroundColor: tokens.glass,
-    borderWidth: 1,
-    borderColor: tokens.glassBorder,
-    padding: 18,
-    gap: 14,
+    gap: 12,
   },
   statusRow: {
     flexDirection: 'row',
@@ -305,8 +290,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   statusText: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.muted,
     fontWeight: 'bold',
     fontSize: 12,
     letterSpacing: 1.5,
@@ -317,9 +301,9 @@ const styles = StyleSheet.create({
   },
   // Connected: the relay's name leads the row. It is the only part that gives way on a
   // narrow screen — the flag, badge and clock keep their width.
+  protected: { color: vpnColors.green },
   sessionRelayText: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontWeight: 'bold',
     fontSize: 13,
     flexShrink: 1,
@@ -332,48 +316,39 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   timerText: {
-    color: palette.relayLine,
-    fontFamily: monoFont,
+    color: vpnColors.muted,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },
   relayText: {
-    flex: 1,
-    textAlign: 'right',
-    color: palette.relayLine,
-    fontFamily: monoFont,
+    color: vpnColors.muted,
     fontSize: 12,
   },
   errorText: {
     color: palette.consoleError,
-    fontFamily: monoFont,
     fontSize: 12,
     lineHeight: 17,
   },
-  // Outlined base at every stage; the green disc growing inside it is what
-  // turns it into the "solid" connected button.
+  // The fill indicates the transition while the white action label stays legible.
   button: {
     height: 56,
-    borderRadius: tokens.radiusMd,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: palette.terminalGreen,
-    backgroundColor: 'rgba(101, 245, 138, 0.08)',
+    borderColor: vpnColors.blue,
+    backgroundColor: vpnColors.blue,
     overflow: 'hidden',
     justifyContent: 'center',
   },
   buttonConnectedGlow: {
-    shadowColor: tokens.glow,
-    shadowOpacity: 1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 6,
+    borderColor: vpnColors.border,
+    backgroundColor: vpnColors.land,
   },
   buttonPressed: {
     opacity: 0.85,
   },
   fillDisc: {
     position: 'absolute',
-    backgroundColor: palette.terminalGreen,
+    backgroundColor: '#273555',
   },
   buttonContent: {
     flexDirection: 'row',
@@ -393,17 +368,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   buttonLabelGreen: {
-    color: palette.terminalGreen,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontSize: 14,
     fontWeight: '900',
-    letterSpacing: 2,
   },
   buttonLabelDark: {
-    color: palette.onGreenText,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontSize: 14,
     fontWeight: '900',
-    letterSpacing: 2,
   },
 });

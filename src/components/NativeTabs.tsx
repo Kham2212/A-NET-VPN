@@ -20,10 +20,11 @@ import { useStrings } from '../i18n';
 import { monoFont, palette } from '../theme';
 import type { AppTab } from './TabBar';
 
-const TAB_ORDER: AppTab[] = ['home', 'settings', 'about'];
+const TAB_ORDER: AppTab[] = ['home', 'stats', 'settings', 'about'];
 
 const ICONS: Record<AppTab, AppleIcon> = {
   home: { sfSymbol: 'house' },
+  stats: { sfSymbol: 'chart.bar' },
   settings: { sfSymbol: 'slider.horizontal.3' },
   about: { sfSymbol: 'info.circle' },
 };
@@ -47,7 +48,8 @@ export const NativeTabs = React.memo(function NativeTabsComponent({
 
   const routes = useMemo(() => {
     const titles: Record<AppTab, string> = {
-      home: s.tabHome,
+      home: 'VPN',
+      stats: 'Stats',
       settings: s.tabSettings,
       about: s.tabAbout,
     };

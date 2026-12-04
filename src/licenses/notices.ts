@@ -32,6 +32,7 @@ export const components: LicenseComponent[] = [
   { name: "utls", license: "BSD-3-Clause", url: "https://github.com/refraction-networking/utls" },
   { name: "MapLibre Native Android SDK", license: "BSD-2-Clause", url: "https://github.com/maplibre/maplibre-native" },
   { name: "Unity Ads Android SDK", license: "Unity Monetization Services Terms of Service", url: "https://unity3d.com/legal/monetization-services-terms-of-service" },
+  { name: "Unity Coherence Library", license: "Unity License", url: "https://unity.com/legal/terms-of-service" },
   { name: "Google Play services Ads Identifier and Basement", license: "Android Software Development Kit License", url: "https://developer.android.com/studio/terms" },
   { name: "AndroidX", license: "Apache-2.0", url: "https://developer.android.com/jetpack/androidx" },
   { name: "Kotlin standard library", license: "Apache-2.0", url: "https://github.com/JetBrains/kotlin" },
@@ -1297,9 +1298,11 @@ Appendix A.
 
 ---
 
-### Unity Ads Android SDK (4.14.1)
+### Unity Ads Android SDK (4.22.0)
 
 Android rewarded ads and banners use the Unity Ads SDK under the [Unity Monetization Services Terms of Service](https://unity3d.com/legal/monetization-services-terms-of-service).
+
+Unity Ads includes the Unity Coherence Library (0.3.0), distributed under the [Unity License](https://unity.com/legal/terms-of-service).
 
 The Android app also includes Google Play services Ads Identifier (18.1.0) and its Play services Basement dependency under the [Android Software Development Kit License](https://developer.android.com/studio/terms).
 

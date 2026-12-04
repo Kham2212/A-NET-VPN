@@ -202,8 +202,8 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
-    implementation("com.unity3d.ads:unity-ads:4.14.1")
-    implementation("androidx.webkit:webkit:1.11.0")
+    implementation("com.unity3d.ads:unity-ads:4.22.0")
+    implementation("androidx.webkit:webkit:1.12.1")
     implementation("com.google.android.gms:play-services-ads-identifier:18.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 

@@ -201,11 +201,13 @@ Appendix A.
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:aed98b1f08bd264718cae37dd4fe82207c5b33bef4bec9fcc8d68917e8e17a0f -->
+<!-- coderabbit-ai-generated-section:v1:77bd0f4b75712c3c1470da26fe5e2f6f017a30eaf204c614339f438123093375 -->
 
-### Unity Ads Android SDK (4.14.1)
+### Unity Ads Android SDK (4.22.0)
 
 Android rewarded ads and banners use the Unity Ads SDK under the [Unity Monetization Services Terms of Service](https://unity3d.com/legal/monetization-services-terms-of-service).
+
+Unity Ads includes the Unity Coherence Library (0.3.0), distributed under the [Unity License](https://unity.com/legal/terms-of-service).
 
 The Android app also includes Google Play services Ads Identifier (18.1.0) and its Play services Basement dependency under the [Android Software Development Kit License](https://developer.android.com/studio/terms).
 

@@ -6,9 +6,17 @@ import {
   remoteConnectionAllowed,
   useRemoteConfig,
 } from './remoteConfig';
-import { earnMinutes, requestRewarded, unityAds } from './rewardedAccess';
+import {
+  createSessionWriter,
+  earnMinutes,
+  requestRewarded,
+  unityAds,
+} from './rewardedAccess';
 
 const storageKey = 'anet.vpn-access-expires';
+const saveDeadline = createSessionWriter(value =>
+  AsyncStorage.setItem(storageKey, String(value)),
+);
 type Target = { country: string | null; relayId?: string };
 type Connect = (country: string | null, relayId?: string) => Promise<void>;
 
@@ -201,15 +209,27 @@ export function useRewardedAccess(
       mounted.current &&
       getRemoteConfig().ads.enabled &&
       !getRemoteConfig().maintenance;
-    const active = () => mayUseAds() && !cancelled.current;
+    const active = () => {
+      const current = getRemoteConfig().ads;
+      return (
+        mayUseAds() &&
+        !cancelled.current &&
+        current.unityGameId === unityGameId &&
+        current.testMode === testMode &&
+        current.rewardedPlacementId === rewardedPlacementId
+      );
+    };
+    let initializedSuccessfully = false;
     try {
       // The preload normally initialized Unity already. Retry initialization if it failed.
-      bridge
+      const initialization = bridge
         ?.initialize(unityGameId, testMode)
         .then(ok => {
+          initializedSuccessfully = ok;
           if (ok && mayUseAds()) setReadyKey(key);
+          return ok;
         })
-        .catch(() => {});
+        .catch(() => false);
       const minutes = await earnMinutes(ads, count, index => {
         if (!active()) {
           return Promise.resolve('unavailable');
@@ -225,6 +245,7 @@ export function useRewardedAccess(
           },
           active,
           bridge,
+          initialization,
         );
       });
       if (minutes > 0 && mayUseAds()) {
@@ -234,7 +255,7 @@ export function useRewardedAccess(
         setNow(Date.now());
         await bridge?.setSessionDeadline(deadline).catch(() => {});
         // Don't make VPN availability depend on disk writes.
-        AsyncStorage.setItem(storageKey, String(deadline)).catch(() => {});
+        saveDeadline(deadline);
         if (selected != null) {
           await connect(selected.country, selected.relayId);
         }
@@ -246,7 +267,7 @@ export function useRewardedAccess(
         setTarget(null);
         setProgress(null);
       }
-      if (mayUseAds()) {
+      if (active() && initializedSuccessfully) {
         bridge?.loadRewardedAd(rewardedPlacementId).catch(() => {});
       }
     }

@@ -1,5 +1,9 @@
 import { defaultAds, parseRemoteConfig } from '../../src/state/remoteConfig';
-import { earnMinutes, requestRewarded } from '../../src/state/rewardedAccess';
+import {
+  createSessionWriter,
+  earnMinutes,
+  requestRewarded,
+} from '../../src/state/rewardedAccess';
 
 afterEach(() => jest.useRealTimers());
 
@@ -91,4 +95,98 @@ test('missing Android bridge still follows the timeout fallback', async () => {
   const result = requestRewarded(defaultAds, countdown, () => true);
   await jest.advanceTimersByTimeAsync(20_000);
   await expect(result).resolves.toBe('fallback');
+});
+
+test('a failed initialization cannot load an ad with a previous SDK identity', async () => {
+  jest.useFakeTimers();
+  const bridge = {
+    loadRewardedAd: jest.fn().mockResolvedValue(true),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn().mockResolvedValue('completed'),
+    setSessionDeadline: jest.fn(),
+  };
+  const result = requestRewarded(
+    defaultAds,
+    jest.fn(),
+    () => true,
+    bridge,
+    Promise.resolve(false),
+  );
+  await jest.advanceTimersByTimeAsync(20_000);
+  await expect(result).resolves.toBe('fallback');
+  expect(bridge.loadRewardedAd).not.toHaveBeenCalled();
+  expect(bridge.showRewardedResult).not.toHaveBeenCalled();
+});
+
+test('waits for initialization before loading and showing a rewarded ad', async () => {
+  let initialized!: (ok: boolean) => void;
+  const initialization = new Promise<boolean>(resolve => {
+    initialized = resolve;
+  });
+  const bridge = {
+    loadRewardedAd: jest.fn().mockResolvedValue(true),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn().mockResolvedValue('completed'),
+    setSessionDeadline: jest.fn(),
+  };
+  const result = requestRewarded(
+    defaultAds,
+    jest.fn(),
+    () => true,
+    bridge,
+    initialization,
+  );
+  await Promise.resolve();
+  expect(bridge.loadRewardedAd).not.toHaveBeenCalled();
+  initialized(true);
+  await expect(result).resolves.toBe('completed');
+  expect(bridge.loadRewardedAd).toHaveBeenCalledTimes(1);
+});
+
+test('does not start a native load after the request has timed out', async () => {
+  jest.useFakeTimers();
+  let finishInit!: (ok: boolean) => void;
+  const initialization = new Promise<boolean>(resolve => {
+    finishInit = resolve;
+  });
+  const bridge = {
+    loadRewardedAd: jest.fn().mockResolvedValue(true),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn().mockResolvedValue('completed'),
+    setSessionDeadline: jest.fn(),
+  };
+  const result = requestRewarded(
+    defaultAds,
+    jest.fn(),
+    () => true,
+    bridge,
+    initialization,
+  );
+  await jest.advanceTimersByTimeAsync(20_000);
+  await expect(result).resolves.toBe('fallback');
+  finishInit(true);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(bridge.loadRewardedAd).not.toHaveBeenCalled();
+});
+
+test('session expiry writes remain ordered and recover after a storage error', async () => {
+  let finishFirst!: () => void;
+  const firstWrite = new Promise<void>(resolve => {
+    finishFirst = resolve;
+  });
+  const write = jest
+    .fn<Promise<void>, [number]>()
+    .mockReturnValueOnce(firstWrite)
+    .mockRejectedValueOnce(new Error('disk failure'))
+    .mockResolvedValue(undefined);
+  const save = createSessionWriter(write);
+  const first = save(100);
+  const second = save(200);
+  const third = save(300);
+  await Promise.resolve();
+  expect(write.mock.calls).toEqual([[100]]);
+  finishFirst();
+  await Promise.all([first, second, third]);
+  expect(write.mock.calls).toEqual([[100], [200], [300]]);
 });

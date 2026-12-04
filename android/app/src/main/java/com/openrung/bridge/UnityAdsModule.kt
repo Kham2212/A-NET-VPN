@@ -6,6 +6,8 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.common.LifecycleState
+import android.os.Handler
+import android.os.Looper
 import com.openrung.vpn.AccessDeadline
 import com.unity3d.ads.IUnityAdsLoadListener
 import com.unity3d.ads.IUnityAdsShowListener
@@ -18,22 +20,36 @@ internal class UnityAdsModule(
 ) : ReactContextBaseJavaModule(context) {
     private val ready = mutableSetOf<String>()
     private val loading = mutableMapOf<String, MutableList<Promise>>()
+    private val loadTimeouts = mutableMapOf<String, Runnable>()
+    private val main = Handler(Looper.getMainLooper())
     private var showing = false
     private val statuses = mutableMapOf<String, String>()
+    private var initializationOverride: String? = null
+    private var initializationRequest = 0
 
     override fun getName() = "UnityAdsModule"
 
     @ReactMethod
     fun initialize(gameId: String, testMode: Boolean, promise: Promise) {
         UiThreadUtil.runOnUiThread {
-            initialization.initialize(context.applicationContext, gameId, testMode) { promise.resolve(it) }
+            val request = ++initializationRequest
+            initializationOverride = null
+            initialization.initialize(context.applicationContext, gameId, testMode) {
+                if (request == initializationRequest) {
+                    initializationOverride = if (!it &&
+                        (initialization.status == "READY" || initialization.status == "INITIALIZING")
+                    ) "INIT_FAILED: CONFIGURATION_CHANGED - Restart the app to apply the new Unity configuration" else null
+                }
+                promise.resolve(it)
+            }
         }
     }
 
     @ReactMethod
     fun getRewardedStatus(placementId: String, promise: Promise) = context.runOnUiQueueThread {
         promise.resolve(
-            if (initialization.status == "READY") statuses[placementId] ?: "READY"
+            if (initializationOverride != null) initializationOverride
+            else if (initialization.status == "READY") statuses[placementId] ?: "READY"
             else initialization.status,
         )
     }
@@ -44,12 +60,23 @@ internal class UnityAdsModule(
         val waiters = loading.getOrPut(placementId) { mutableListOf() }
         waiters.add(promise)
         if (waiters.size > 1) return@runOnUiQueueThread
+        val timeout = Runnable {
+            if (loading[placementId] === waiters) {
+                statuses[placementId] = "LOAD_TIMEOUT"
+                resolveLoad(placementId, false)
+            }
+        }
+        loadTimeouts[placementId] = timeout
+        main.postDelayed(timeout, 20_000)
         initialization.whenReady { ok ->
-            if (ok && !showing) load(placementId) else resolveLoad(placementId, false)
+            if (loading[placementId] === waiters) {
+                if (ok && !showing) load(placementId) else resolveLoad(placementId, false)
+            }
         }
     }
 
     private fun resolveLoad(placementId: String, ok: Boolean) {
+        loadTimeouts.remove(placementId)?.let { main.removeCallbacks(it) }
         loading.remove(placementId)?.forEach { it.resolve(ok) }
     }
 

@@ -41,9 +41,20 @@ internal class UnityAdsInitialization(
         status = "INITIALIZING"
         val generation = ++attempt
         waiters.add(callback)
+        val timeout = Runnable {
+            if (status == "INITIALIZING" && generation == attempt) {
+                status = "INIT_FAILED: TIMEOUT"
+                identity = null
+                val pending = waiters.toList()
+                waiters.clear()
+                pending.forEach { it(false) }
+            }
+        }
+        main.postDelayed(timeout, 20_000)
         fun finish(ok: Boolean, result: String) {
             main.post {
                 if (status != "INITIALIZING" || generation != attempt) return@post
+                main.removeCallbacks(timeout)
                 status = result
                 // Clear the failed attempt so the next rewarded request can initialize again.
                 if (!ok) identity = null

@@ -15,6 +15,15 @@ export const unityAds: UnityBridge | undefined =
 const delay = (ms: number) =>
   new Promise<void>(resolve => setTimeout(resolve, ms));
 
+/** Preserve the latest entitlement when asynchronous storage writes finish out of order. */
+export function createSessionWriter(write: (value: number) => Promise<void>) {
+  let pending = Promise.resolve();
+  return (value: number): Promise<void> => {
+    pending = pending.then(() => write(value)).catch(() => {});
+    return pending;
+  };
+}
+
 /** Bound a potentially stalled native load without leaving a timeout pending after success. */
 async function loadWithin(
   load: Promise<boolean>,
@@ -38,14 +47,17 @@ export async function requestRewarded(
   onRequest: (deadline: number | null) => void,
   active: () => boolean,
   bridge = unityAds,
+  initialization?: Promise<boolean>,
 ): Promise<AdResult | 'fallback'> {
   const deadline = Date.now() + 20_000;
   while (active() && Date.now() < deadline) {
     const attempt = Date.now();
     // The first call also checks the native preload cache.
-    const loading = Promise.resolve().then(
-      () => bridge?.loadRewardedAd(ads.rewardedPlacementId) ?? false,
-    );
+    const loading = Promise.resolve().then(async () => {
+      if (initialization && !(await initialization)) return false;
+      if (!active() || Date.now() >= deadline) return false;
+      return bridge?.loadRewardedAd(ads.rewardedPlacementId) ?? false;
+    });
     const indicator = setTimeout(() => {
       if (active()) onRequest(deadline);
     }, 120);

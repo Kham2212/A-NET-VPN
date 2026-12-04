@@ -58,6 +58,7 @@ internal class UnityAdsBannerHost(
     override fun onDetachedFromWindow() {
         generation++
         removeCallbacks(retry)
+        if (banner != null) emitFill(false)
         clear()
         super.onDetachedFromWindow()
     }
@@ -100,10 +101,14 @@ internal class UnityAdsBannerHost(
                 clear()
                 scheduleRetry()
             }
-            val surface = UIManagerHelper.getSurfaceId(this)
-            UIManagerHelper.getEventDispatcherForReactTag(reactContext, id)
-                ?.dispatchEvent(BannerFillEvent(surface, id, filled))
+            emitFill(filled)
         }
+    }
+
+    private fun emitFill(filled: Boolean) {
+        val surface = UIManagerHelper.getSurfaceId(this)
+        UIManagerHelper.getEventDispatcherForReactTag(reactContext, id)
+            ?.dispatchEvent(BannerFillEvent(surface, id, filled))
     }
 
     private fun scheduleRetry() {

@@ -24,10 +24,15 @@ const Banner = unityAds
   : null;
 
 export function AccessBanner({ placement }: { placement: string }) {
-  const [filled, setFilled] = useState(false);
   if (!Banner || !placement) {
     return null;
   }
+  return <BannerSlot key={placement} placement={placement} />;
+}
+
+function BannerSlot({ placement }: { placement: string }) {
+  const [filled, setFilled] = useState(false);
+  if (!Banner) return null;
   return (
     <Banner
       placementId={placement}

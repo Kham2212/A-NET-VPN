@@ -7,7 +7,7 @@ import com.unity3d.ads.IUnityAdsLoadListener
 import com.unity3d.ads.UnityAds
 
 internal object UnityAdsDefaults {
-    const val GAME_ID = "800487776"
+    const val GAME_ID = "800459917"
     const val TEST_MODE = false
     const val REWARDED = "BP_Rewarded_Android"
     const val INTERSTITIAL = "BP_Interstitial_Android"

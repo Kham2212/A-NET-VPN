@@ -15,7 +15,7 @@ export interface RemoteNotice extends RemoteMessage {
 }
 export const defaultAds = {
   enabled: false,
-  unityGameId: '800487776',
+  unityGameId: '800459917',
   rewardedPlacementId: 'BP_Rewarded_Android',
   interstitialPlacementId: 'BP_Interstitial_Android',
   bannerPlacementId: 'BP_Banner_Android',

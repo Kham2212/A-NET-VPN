@@ -170,3 +170,15 @@ test('notice button falls back to Join Channel only when there is a link', () =>
     }).notice,
   ).toMatchObject({ buttonText: 'View updates' });
 });
+
+test('defaults to the native GameSpace ID while preserving an explicit remote override', () => {
+  expect(remote.defaultAds.unityGameId).toBe('800459917');
+  expect(
+    remote.parseRemoteConfig({ ads: { enabled: true } }).ads.unityGameId,
+  ).toBe('800459917');
+  expect(
+    remote.parseRemoteConfig({
+      ads: { enabled: true, unityGameId: '800487776' },
+    }).ads.unityGameId,
+  ).toBe('800487776');
+});

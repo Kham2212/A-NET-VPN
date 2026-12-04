@@ -202,6 +202,8 @@ dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
+    implementation("com.unity3d.ads:unity-ads:4.12.5")
+
     // The Android service links the generated libbox engine/host interfaces directly.
     // CI rebuilds the ignored release AAR; the isolated JNI vector runner supplies
     // a test-only AAR under an explicit, release-forbidden Gradle property.

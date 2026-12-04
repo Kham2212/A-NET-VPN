@@ -27,6 +27,7 @@ class OpenRungVpnService : VpnService() {
         super.onCreate()
         OpenRungStatusStore.initialize(applicationContext)
         createNotificationChannel()
+        AccessDeadline.attach { ConnectcoreProcessHost.stop(this, lastStartId) }
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStartId = startId
@@ -44,6 +45,7 @@ class OpenRungVpnService : VpnService() {
     }
     override fun onRevoke() { ConnectcoreProcessHost.stop(this, lastStartId); super.onRevoke() }
     override fun onDestroy() {
+        AccessDeadline.detach()
         ConnectcoreProcessHost.destroyed(this, lastStartId)
         super.onDestroy()
     }

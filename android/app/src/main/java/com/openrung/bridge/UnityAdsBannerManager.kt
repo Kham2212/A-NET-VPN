@@ -1,0 +1,78 @@
+package com.openrung.bridge
+
+import android.app.Activity
+import android.view.View
+import android.widget.FrameLayout
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.uimanager.SimpleViewManager
+import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.uimanager.UIManagerHelper
+import com.facebook.react.uimanager.annotations.ReactProp
+import com.facebook.react.uimanager.events.Event
+import com.unity3d.services.banners.BannerErrorInfo
+import com.unity3d.services.banners.BannerView
+import com.unity3d.services.banners.UnityBannerSize
+
+class UnityAdsBannerManager : SimpleViewManager<UnityAdsBannerHost>() {
+    override fun getName() = "UnityAdsBannerView"
+    override fun createViewInstance(context: ThemedReactContext) = UnityAdsBannerHost(context)
+
+    @ReactProp(name = "placementId")
+    fun setPlacement(view: UnityAdsBannerHost, placementId: String?) = view.setPlacement(placementId)
+
+    override fun onDropViewInstance(view: UnityAdsBannerHost) {
+        view.setPlacement(null)
+        super.onDropViewInstance(view)
+    }
+
+    override fun getExportedCustomDirectEventTypeConstants(): Map<String, Any> =
+        mapOf("topBannerFill" to mapOf("registrationName" to "onBannerFill"))
+}
+
+class UnityAdsBannerHost(private val reactContext: ThemedReactContext) : FrameLayout(reactContext) {
+    private var banner: BannerView? = null
+
+    fun setPlacement(placementId: String?) {
+        clear()
+        if (placementId.isNullOrBlank()) return
+        val activity: Activity = reactContext.currentActivity ?: return
+        val ad = BannerView(activity, placementId, UnityBannerSize(320, 50))
+        banner = ad
+        ad.visibility = View.INVISIBLE
+        ad.setListener(object : BannerView.Listener() {
+            override fun onBannerLoaded(view: BannerView) = postFill(view, true)
+            override fun onBannerFailedToLoad(view: BannerView, error: BannerErrorInfo) = postFill(view, false)
+        })
+        addView(ad, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER))
+        try {
+            ad.load()
+        } catch (_: RuntimeException) {
+            postFill(ad, false)
+        }
+    }
+
+    private fun postFill(view: BannerView, filled: Boolean) {
+        reactContext.runOnUiQueueThread {
+            if (view !== banner) return@runOnUiQueueThread
+            if (filled) view.visibility = View.VISIBLE else clear()
+            val surface = UIManagerHelper.getSurfaceId(this)
+            UIManagerHelper.getEventDispatcherForReactTag(reactContext, id)
+                ?.dispatchEvent(BannerFillEvent(surface, id, filled))
+        }
+    }
+
+    private fun clear() {
+        val old = banner ?: return
+        banner = null
+        removeView(old)
+        old.destroy()
+    }
+}
+
+
+private class BannerFillEvent(surfaceId: Int, viewId: Int, private val filled: Boolean) :
+    Event<BannerFillEvent>(surfaceId, viewId) {
+    override fun getEventName() = "topBannerFill"
+    override fun getEventData() = Arguments.createMap().apply { putBoolean("filled", filled) }
+    override fun canCoalesce() = false
+}

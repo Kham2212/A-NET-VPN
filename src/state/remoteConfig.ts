@@ -13,7 +13,20 @@ export interface RemoteNotice extends RemoteMessage {
   buttonText: string;
   actionUrl: string;
 }
+export const defaultAds = {
+  enabled: false,
+  unityGameId: '800487776',
+  rewardedPlacementId: 'BP_Rewarded_Android',
+  bannerPlacementId: 'BP_Banner_Android',
+  testMode: false,
+  sessionMinutesPerAd: 180,
+  multiAdCount: 2,
+  multiAdMinutes: 360,
+};
+export type AdsConfig = typeof defaultAds;
+
 export interface RemoteConfig {
+  ads: AdsConfig;
   maintenance: RemoteMessage | null;
   notice: RemoteNotice | null;
 }
@@ -21,7 +34,11 @@ interface RemoteState extends RemoteConfig {
   loading: boolean;
 }
 
-const emptyConfig: RemoteConfig = { maintenance: null, notice: null };
+const emptyConfig: RemoteConfig = {
+  maintenance: null,
+  notice: null,
+  ads: defaultAds,
+};
 let state: RemoteState = { ...emptyConfig, loading: false };
 let initialized = false;
 let pending: Promise<void> | null = null;
@@ -48,7 +65,39 @@ export function parseRemoteConfig(value: unknown): RemoteConfig {
     root.isMaintenance === true ||
     maintenance?.enabled === true;
   const noticeEnabled = root.showNotice === true || notice?.enabled === true;
+  const ads = record(root.ads);
+  const positive = (candidate: unknown, fallback: number, max: number) =>
+    typeof candidate === 'number' &&
+    Number.isSafeInteger(candidate) &&
+    candidate > 0 &&
+    candidate <= max
+      ? candidate
+      : fallback;
   return {
+    ads: {
+      enabled: ads?.enabled === true,
+      unityGameId: text(ads?.unityGameId, defaultAds.unityGameId),
+      rewardedPlacementId: text(
+        ads?.rewardedPlacementId,
+        defaultAds.rewardedPlacementId,
+      ),
+      bannerPlacementId:
+        typeof ads?.bannerPlacementId === 'string'
+          ? ads.bannerPlacementId.trim()
+          : defaultAds.bannerPlacementId,
+      testMode: ads?.testMode === true,
+      sessionMinutesPerAd: positive(
+        ads?.sessionMinutesPerAd,
+        defaultAds.sessionMinutesPerAd,
+        1440,
+      ),
+      multiAdCount: positive(ads?.multiAdCount, defaultAds.multiAdCount, 10),
+      multiAdMinutes: positive(
+        ads?.multiAdMinutes,
+        defaultAds.multiAdMinutes,
+        1440,
+      ),
+    },
     maintenance: maintenanceEnabled
       ? {
           title: text(maintenance?.title, 'System Maintenance'),
@@ -132,6 +181,10 @@ export async function remoteConnectionAllowed(): Promise<boolean> {
 
 export function dismissRemoteNotice(): void {
   publish({ ...state, notice: null });
+}
+
+export function getRemoteConfig(): RemoteConfig {
+  return state;
 }
 
 export function useRemoteConfig(): RemoteState {

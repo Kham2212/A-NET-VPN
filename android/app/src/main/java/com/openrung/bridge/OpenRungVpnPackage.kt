@@ -12,8 +12,9 @@ class OpenRungVpnPackage : ReactPackage {
             OpenRungBrokerModule(reactContext),
             OpenRungApkShareModule(reactContext),
             OpenRungAppListModule(reactContext),
+            UnityAdsModule(reactContext),
         )
 
     override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
-        emptyList()
+        listOf(UnityAdsBannerManager())
 }

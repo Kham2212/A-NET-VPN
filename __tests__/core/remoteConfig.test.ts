@@ -33,6 +33,7 @@ test('parses supported maintenance and notice shapes with maintenance taking pri
       },
     }),
   ).toEqual({
+    ads: remote.defaultAds,
     maintenance: { title: 'Work', message: 'Soon' },
     notice: {
       title: 'News',
@@ -49,7 +50,7 @@ test('parses supported maintenance and notice shapes with maintenance taking pri
   });
   expect(
     remote.parseRemoteConfig({ maintenance: 'true', showNotice: 1 }),
-  ).toEqual({ maintenance: null, notice: null });
+  ).toEqual({ maintenance: null, notice: null, ads: remote.defaultAds });
   expect(() => remote.parseRemoteConfig(null)).toThrow();
 });
 

@@ -199,7 +199,17 @@ Appendix A.
 
 ---
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09e402ec0ae94c1fb12564a65739aacecc05283f5a8f129750da159044d48072 -->
+
+### Unity Ads Android SDK (4.12.5)
+
+Android rewarded ads and banners use the Unity Ads SDK under the [Unity Monetization Services Terms of Service](https://unity3d.com/legal/monetization-services-terms-of-service).
+
 ## 3. MapLibre Native SDKs (BSD-2-Clause)
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 `@maplibre/maplibre-react-native` embeds the MapLibre Native map renderer in
 each app:

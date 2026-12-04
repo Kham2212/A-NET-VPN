@@ -31,6 +31,12 @@ import {
 } from 'react-native';
 import { useSafeAreaFrame } from 'react-native-safe-area-context';
 
+import {
+  AccessBanner,
+  AccessTimer,
+  UnlockAccessSheet,
+} from '../components/RewardedAccess';
+import { useRewardedAccess } from '../state/useRewardedAccess';
 import { ConnectCard } from '../components/ConnectCard';
 import { EdgeFade } from '../components/EdgeFade';
 import { ExitNodeMap } from '../components/ExitNodeMap';
@@ -152,6 +158,19 @@ export function MainScreen(): React.JSX.Element {
     status === 'preparing' ||
     status === 'connecting' ||
     status === 'disconnecting';
+  const access = useRewardedAccess(prepareAndConnect, isConnected, disconnect);
+  const requestConnect = access.requestConnect;
+  const accessSheet = <UnlockAccessSheet access={access} />;
+  const adBanner =
+    access.bannerPlacement &&
+    frame.width - insets.left - insets.right >= 320 ? (
+      <AccessBanner
+        key={access.bannerPlacement}
+        placement={access.bannerPlacement}
+      />
+    ) : null;
+  const accessTimer =
+    isConnected && access.adsEnabled ? <AccessTimer access={access} /> : null;
   const isListMode = homeViewMode === 'list';
   // The flag, the map marker and the camera all come from the recents entry of this session.
   const connectedRecent = isConnected
@@ -179,30 +198,30 @@ export function MainScreen(): React.JSX.Element {
       });
     } else {
       // null target country = let the broker pick any relay.
-      prepareAndConnect(null).catch(() => {
+      requestConnect(null).catch(() => {
         // Same: connect failures are reported via openrungStateChanged events.
       });
     }
-  }, [isConnected, isWorking, disconnect, prepareAndConnect]);
+  }, [isConnected, isWorking, disconnect, requestConnect]);
 
   const onConnectRegion = useCallback(
     (countryCode: string) => {
       // Same flow as the button; works even while already connected (switch).
-      prepareAndConnect(countryCode).catch(() => {
+      requestConnect(countryCode).catch(() => {
         // Reported via events.
       });
     },
-    [prepareAndConnect],
+    [requestConnect],
   );
 
   const onConnectRelay = useCallback(
     (relayId: string, countryCode: string) => {
       // Picked from an expanded multi-relay location in the list: pin that exact relay.
-      prepareAndConnect(countryCode, relayId).catch(() => {
+      requestConnect(countryCode, relayId).catch(() => {
         // Reported via events.
       });
     },
-    [prepareAndConnect],
+    [requestConnect],
   );
 
   const onRetryDirectory = useCallback(() => {
@@ -327,7 +346,7 @@ export function MainScreen(): React.JSX.Element {
       selectedCountry={relayCountryCode}
       selectedRelayId={connectedRecent?.relayId ?? null}
       onAuto={() => {
-        prepareAndConnect(null).catch(() => {});
+        requestConnect(null).catch(() => {});
       }}
       onCountry={onConnectRegion}
       onRelay={onConnectRelay}
@@ -382,10 +401,13 @@ export function MainScreen(): React.JSX.Element {
             contentContainerStyle={styles.sidePanelControls}
           >
             {connectCard}
+            {accessTimer}
             {serverSelector}
             {recentsSection}
           </ScrollView>
+          {adBanner}
         </View>
+        {accessSheet}
       </View>
     );
   }
@@ -445,10 +467,13 @@ export function MainScreen(): React.JSX.Element {
           nestedScrollEnabled
         >
           {connectCard}
+          {accessTimer}
           {serverSelector}
           {recentsSection}
         </ScrollView>
+        {adBanner}
       </View>
+      {accessSheet}
     </View>
   );
 }

@@ -378,10 +378,14 @@ fails open (CONTRACT §1): a bad/missing config or a missing rule-set file
 degrades to full-tunnel behavior with a log line — split tunneling never
 blocks a connect.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:08e8a0f4d517c171153be82a64bc8f327db29642c5a6253281ff1d23017560cf -->
+
 ### Android-only offline APK sharing
 
-The Settings tab's General section has a "Share OpenRung offline" row that calls
-the separate `OpenRungApkShare` native module. `InstalledApkProvider` exposes
+A NET Settings no longer exposes offline APK sharing. The
+`OpenRungApkShare` native module remains registered. `InstalledApkProvider` exposes
 one exact, read-only `content://` URI for the package's own installed APK and
 the module opens the standard `ACTION_SEND` chooser with a temporary read
 grant. The provider streams `ApplicationInfo.sourceDir` directly, so sharing
@@ -392,6 +396,8 @@ This path is enabled only for a monolithic installation. If
 `sourceDir` is only `base.apk`, and sending it without its configuration splits
 would give the recipient an incomplete app. No storage or package-install
 permission is requested by the sender.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### The mock
 

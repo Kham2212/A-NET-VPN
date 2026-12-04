@@ -707,6 +707,10 @@ used as evidence that Reality or WSS carried end-to-end traffic.
   an `excluded_packages` entry whose app is no longer installed is dropped
   (`addDisallowedApplication` would otherwise throw and abort the connect) —
   connect proceeds either way (fail-open, §1).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:910225ea66ee74feb29c1555813fc3c10ab06a0f8ce7a5b7aea0b89b71b747c5 -->
+
 - `bridge/OpenRungAppListModule.kt` — separate module **`OpenRungAppList`**
   (registered in OpenRungVpnPackage; does not widen this §3 contract):
   `getInstalledApps()` resolves `[{ "packageName": string, "label": string }]`
@@ -714,9 +718,10 @@ used as evidence that Reality or WSS carried end-to-end traffic.
   applicationId, sorted by label case-insensitively, resolved on a background
   executor. The manifest carries a `<queries>` element with the MAIN/LAUNCHER
   intent for API 30+ package visibility. TS accessor
-  `src/native/OpenRungAppList.ts` follows the OpenRungApkShare optional-module
-  pattern: on iOS or when the module is absent, `isAppListAvailable` is false
+  `src/native/OpenRungAppList.ts` uses an optional native module: on iOS or when the module is absent, `isAppListAvailable` is false
   and `getInstalledApps()` resolves `[]`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Manifest: INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE,
   FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS; service
   `.vpn.OpenRungVpnService` with BIND_VPN_SERVICE + specialUse;

@@ -29,7 +29,7 @@ class UnityAdsInitializationTest {
             listeners.add(listener)
         }
         gate.whenReady { results.add(it) }
-        gate.initialize(activity, "800487776", true) { results.add(it) }
+        gate.initialize(activity, " 800487776 ", true) { results.add(it) }
         gate.initialize(activity, "800487776", true) { results.add(it) }
         gate.whenReady { results.add(it) }
         assertEquals("INITIALIZING", gate.status)
@@ -47,14 +47,32 @@ class UnityAdsInitializationTest {
         val gate = UnityAdsInitialization { _, _, _, listener -> listeners.add(listener) }
         gate.initialize(activity, "800487776", true) { results.add(it) }
         gate.whenReady { results.add(it) }
-        listeners.single().onInitializationFailed(UnityAds.UnityAdsInitializationError.INTERNAL_ERROR, "not shown")
+        val original = listeners.single()
+        original.onInitializationFailed(UnityAds.UnityAdsInitializationError.INTERNAL_ERROR, "SDK initialization timed out")
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("INIT_FAILED: INTERNAL_ERROR", gate.status)
+        assertEquals("INIT_FAILED: INTERNAL_ERROR - SDK initialization timed out", gate.status)
         assertEquals(listOf(false, false), results)
 
         gate.initialize(activity, "800487776", true) { results.add(it) }
-        listeners.last().onInitializationComplete()
+        original.onInitializationComplete()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("INITIALIZING", gate.status)
+        listeners.drop(1).single().onInitializationComplete()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(listOf(false, false, true), results)
+        assertEquals("READY", gate.status)
+    }
+
+    @Test fun missingSdkClassDoesNotCrashOrLeaveRequestsPending() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val results = mutableListOf<Boolean>()
+        val gate = UnityAdsInitialization { _, _, _, _ ->
+            throw NoClassDefFoundError("SDK dependency unavailable")
+        }
+        gate.whenReady { results.add(it) }
+        gate.initialize(activity, "800487776", false) { results.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("INIT_FAILED: NoClassDefFoundError - SDK dependency unavailable", gate.status)
+        assertEquals(listOf(false, false), results)
     }
 }

@@ -361,17 +361,15 @@ reverting the app version, never a hidden legacy-transport switch.
   repository must be reachable by whoever receives the build (GPL §6). If the
   repo is private, publish it or a mirror before external distribution.
 
-### Android offline-sharing check
+<!-- coderabbit-ai-generated:v1 -->
 
-Install the signed `assembleRelease` artifact on an Android device and confirm
-that Settings → General → "Share OpenRung offline" opens the system sharesheet
-with an `OpenRung-<version>.apk` attachment.
-`adb shell pm path com.anet.vpn` must report exactly one APK path for the
-release used in this test. The app intentionally refuses installs with
-`splitSourceDirs`, because their `sourceDir` is only `base.apk` and cannot be
-installed independently on the receiving phone. Complete one offline
-phone-to-phone transfer and verify the received APK's SHA-256 and signing
-certificate against the original release artifact before publishing.
+<!-- coderabbit-ai-generated-section:v1:9f0dfcbf7482e7f748bf0a42c2e6b6f3d1b4d347f3f86d3bf93635b661bcad44 -->
+
+### Android Settings
+
+The A NET Settings screen no longer offers offline APK sharing. Distribute the signed standalone APK through the normal release channel.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## 5. Verify Apple privacy disclosures
 

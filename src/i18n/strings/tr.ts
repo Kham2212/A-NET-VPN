@@ -12,7 +12,7 @@ export const tr: Partial<Strings> = {
   backContentDescription: 'Geri',
   languageSettingTitle: 'Dil',
   languageSettingSubtitle:
-    'Sistem dilini kullanın veya OpenRung için bir dil seçin.',
+    'Sistem dilini kullanın veya A NET için bir dil seçin.',
   languageSystem: 'Sistem varsayılanı',
   languageEnglish: 'English',
   languageSimplifiedChinese: '简体中文',
@@ -103,13 +103,6 @@ export const tr: Partial<Strings> = {
   licensesFullTextTitle: 'Tam lisans metinleri',
   licensesFullTextSubtitle: 'GNU GPL-3.0 ve üçüncü taraf bildirimleri.',
   licensesComponentsHeader: 'Bileşenler',
-  shareApkTitle: "OpenRung'u çevrimdışı paylaş",
-  shareApkSubtitle:
-    "Bu APK'yı internet olmadan yakındaki bir Android telefona gönderin.",
-  shareApkErrorTitle: 'OpenRung paylaşılamıyor',
-  shareApkErrorBody: "APK paylaşılamadı. OpenRung'u açık tutup tekrar deneyin.",
-  shareApkSplitInstallError:
-    "Bu kopya birden fazla APK dosyasıyla yüklendiği için güvenle paylaşılamaz. Çevrimdışı paylaşım için bağımsız OpenRung APK'sını yükleyin.",
   shareAppStoreTitle: "OpenRung'u paylaş",
   shareAppStoreSubtitle:
     "Başkalarının OpenRung'u kurabilmesi için App Store bağlantısını gönderin.",

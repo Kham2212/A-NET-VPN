@@ -2,8 +2,6 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { Alert, Linking, Share, Text } from 'react-native';
 
-const mockShareInstalledApk = jest.fn<Promise<void>, [string]>();
-
 // Jest's react-native preset resolves Platform.OS to 'ios', so giving the config an App Store
 // link is all it takes to make the iOS sharing row available.
 jest.mock('../../src/config', () => {
@@ -39,16 +37,6 @@ jest.mock('../../src/state/useVpnState', () => ({
       update: { tier: 'none', latestVersion: null, verified: false, notice: null },
     },
   }),
-}));
-
-jest.mock('../../src/native/OpenRungApkShare', () => ({
-  isApkShareAvailable: true,
-  shareInstalledApk: (chooserTitle: string) =>
-    mockShareInstalledApk(chooserTitle),
-  apkShareErrorCode: (error: unknown) =>
-    typeof error === 'object' && error != null && 'code' in error
-      ? (error as { code: string }).code
-      : null,
 }));
 
 import type { NativeVpnState } from '../../src/native/types';
@@ -89,75 +77,6 @@ async function unmount(
     tree.unmount();
   });
 }
-
-describe('SettingsScreen Android APK sharing', () => {
-  beforeEach(() => {
-    mockShareInstalledApk.mockReset();
-  });
-
-  it('places offline sharing in General and opens the native share sheet', async () => {
-    mockShareInstalledApk.mockResolvedValue(undefined);
-    const tree = await renderSettings();
-    const labels = tree.root
-      .findAllByType(Text)
-      .map(text => text.props.children)
-      .filter((label): label is string => typeof label === 'string');
-
-    expect(labels.indexOf('GENERAL')).toBeLessThan(
-      labels.indexOf('Share OpenRung offline'),
-    );
-    expect(labels.indexOf('Share OpenRung offline')).toBeLessThan(
-      labels.indexOf('DIAGNOSTICS'),
-    );
-
-    await ReactTestRenderer.act(async () => {
-      findButton(tree, 'Share OpenRung offline').props.onPress();
-      await Promise.resolve();
-    });
-
-    expect(mockShareInstalledApk).toHaveBeenCalledWith(
-      'Share OpenRung offline',
-    );
-    await unmount(tree);
-  });
-
-  it('explains why a split install cannot be shared', async () => {
-    mockShareInstalledApk.mockRejectedValue(
-      Object.assign(new Error('split install'), {
-        code: 'E_SPLIT_APK_INSTALL',
-      }),
-    );
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    const tree = await renderSettings();
-
-    await ReactTestRenderer.act(async () => {
-      findButton(tree, 'Share OpenRung offline').props.onPress();
-      await Promise.resolve();
-    });
-
-    expect(alert).toHaveBeenCalledWith(
-      'Unable to share OpenRung',
-      'This copy was installed as multiple APK files and cannot be shared safely. Install the standalone OpenRung APK to use offline sharing.',
-    );
-    alert.mockRestore();
-    await unmount(tree);
-  });
-
-  it('does not leave a duplicate sharing action on the About tab', async () => {
-    let tree: ReactTestRenderer.ReactTestRenderer | undefined;
-    await ReactTestRenderer.act(async () => {
-      tree = ReactTestRenderer.create(
-        <AboutScreen onOpenLicenses={jest.fn()} />,
-      );
-    });
-
-    const hasShareAction = tree!.root
-      .findAllByType(Text)
-      .some(text => text.props.children === 'Share OpenRung offline');
-    expect(hasShareAction).toBe(false);
-    await unmount(tree!);
-  });
-});
 
 describe('SettingsScreen iOS App Store sharing', () => {
   it('places App Store sharing in General and opens the system share sheet', async () => {
@@ -324,6 +243,7 @@ describe('AboutScreen links', () => {
       tree = ReactTestRenderer.create(<AboutScreen onOpenLicenses={onOpenLicenses} />);
     });
     expect(tree!.root.findAllByType(Text).map(text => text.props.children)).toContain('A NET');
+    expect(findButton(tree!, 'Share OpenRung offline')).toBeUndefined();
     expect(findButton(tree!, 'Privacy policy')).toBeUndefined();
     expect(findButton(tree!, 'Donate')).toBeUndefined();
     await ReactTestRenderer.act(async () => {

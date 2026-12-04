@@ -12,6 +12,7 @@ import {
   useAppState,
 } from './store';
 import type { AppState } from './store';
+import { remoteConnectionAllowed } from './remoteConfig';
 
 export interface VpnActions {
   /**
@@ -56,7 +57,9 @@ async function connectVpn(country: string | null, relayId: string | null): Promi
   // Persist any just-changed split-tunnel config before the native connect reads its snapshot,
   // so a setting flipped moments before tapping Connect takes effect this session. No-op when
   // no push is pending, so the normal connect path is unaffected.
+  if (!(await remoteConnectionAllowed())) { return; }
   await flushSplitTunnelPush();
+  if (!(await remoteConnectionAllowed())) { return; }
   return OpenRungVpn.connect(AppConfig.DEFAULT_BROKER_URL, country, relayId);
 }
 
@@ -70,6 +73,7 @@ async function prepareAndConnectVpn(
   country: string | null,
   relayId: string | null,
 ): Promise<void> {
+  if (!(await remoteConnectionAllowed())) { return; }
   try {
     await OpenRungVpn.prepare();
   } catch {

@@ -44,9 +44,8 @@ android {
 
     namespace "com.openrung"
     defaultConfig {
-        // applicationId differs from the namespace (contract §2) so this prototype installs
-        // side-by-side with the production com.openrung.client app.
-        applicationId "com.openrung.mobile"
+        // The Kotlin namespace stays com.openrung; Android installs this app under A NET's ID.
+        applicationId "com.anet.vpn"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 21
@@ -202,6 +201,8 @@ gradle.taskGraph.whenReady { graph ->
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+
+    implementation("com.unity3d.ads:unity-ads:4.12.5")
 
     // The Android service links the generated libbox engine/host interfaces directly.
     // CI rebuilds the ignored release AAR; the isolated JNI vector runner supplies

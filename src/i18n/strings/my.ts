@@ -71,6 +71,19 @@ export const my: Partial<Strings> = {
 
   // List view (exit nodes).
   listContentDescription: 'ရနိုင်သော ထွက်ပေါက်ဆုံမှတ်များ၏ စာရင်း',
+  remoteRetry: 'ထပ်ကြိုးစားရန်',
+  serverSection: 'ဆာဗာများ',
+  serverAllCountries: 'နိုင်ငံအားလုံး',
+  serverFastest: 'အမြန်ဆုံးဆာဗာ',
+  serverAutoSubtitle: 'အကောင်းဆုံး relay ကို အလိုအလျောက်ရွေးပါ',
+  serverSearch: 'နိုင်ငံ သို့မဟုတ် မြို့ ရှာပါ',
+  serverNoResults: 'ကိုက်ညီသောနိုင်ငံ မရှိပါ',
+  serverClose: 'ပိတ်ရန်',
+  serverCountryAuto: 'အလိုအလျောက် ချိတ်ဆက်ရန်',
+  serverRelayNumber: (number: number) => `Relay ${number}`,
+  serverProtected: 'ကာကွယ်ထားသည်',
+  serverUnprotected: 'ကာကွယ်မထားပါ',
+  serverQuickConnect: 'အမြန်ချိတ်ဆက်ရန်',
   listRelayCount: (count: number) =>
     count === 1 ? 'ရီလေး 1 ခု' : `ရီလေး ${count} ခု`,
 

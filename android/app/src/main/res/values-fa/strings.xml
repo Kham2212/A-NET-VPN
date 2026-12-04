@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_notification_channel">OpenRung VPN</string>
-    <string name="vpn_notification_title">OpenRung VPN</string>
-    <string name="vpn_notification_preparing">در حال آماده‌سازی OpenRung VPN</string>
+    <string name="vpn_notification_channel">A NET VPN</string>
+    <string name="vpn_notification_title">A NET VPN</string>
+    <string name="vpn_notification_preparing">در حال آماده‌سازی A NET VPN</string>
     <string name="vpn_notification_connected">از طریق %1$s متصل شد</string>
     <string name="relay_location_unknown">موقعیت نامشخص</string>
     <string name="status_disconnected">قطع شده</string>

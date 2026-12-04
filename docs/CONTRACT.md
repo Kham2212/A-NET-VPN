@@ -56,7 +56,7 @@ blocks traffic or fails a connect.
 
 | Thing | Value |
 |---|---|
-| Android applicationId | `com.openrung.mobile` |
+| Android applicationId | `com.anet.vpn` |
 | Android namespace / Kotlin root package | `com.openrung` |
 | Android minSdk / compile / target | 26 / 36 / 36 (minSdk raised from RN default 24) |
 | iOS app bundle id | `com.openrung.app` |
@@ -568,7 +568,7 @@ packet-tunnel provider bypasses that provider's TUN and therefore MUST NOT be
 used as evidence that Reality or WSS carried end-to-end traffic.
 
 - `vpn/OpenRungVpnService.kt` — Android foreground-service/consent lifecycle,
-  notification id 2001/channel `openrung_vpn`, and effective split settings.
+  notification id 2001/channel `${applicationId}.vpn`, and effective split settings.
 - `vpn/ConnectcoreProcessHost.kt` — one process-lifetime engine and durable
   outbox, ordered service commands, coherent relay/session projection into RN.
   `EngineEventDispatcher.kt` queues Go callbacks and drops retired-owner work.

@@ -5,8 +5,8 @@
  *
  * This intentionally scans only production call sites. Broker configuration, documentation,
  * tests, and the Go brokerapi implementation are out of scope. Ordinary HTTP implementations
- * are restricted to a small, reviewed allowlist; the one JavaScript exception is GitHub's exact
- * redirecting update-manifest asset.
+ * are restricted to a small, reviewed allowlist: the GitHub update-manifest asset and the
+ * separately pinned remote configuration document.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -171,6 +171,13 @@ function javascriptFetchReferences(relativePath) {
       const position = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
       references.push({
         line: position.line + 1,
+        directRemoteConfigCall:
+          isFetchIdentifier &&
+          ts.isCallExpression(node.parent) &&
+          node.parent.expression === node &&
+          node.parent.arguments.length >= 1 &&
+          ts.isIdentifier(node.parent.arguments[0]) &&
+          node.parent.arguments[0].text === 'REMOTE_CONFIG_URL',
         directGitHubCall:
           isFetchIdentifier &&
           ts.isCallExpression(node.parent) &&
@@ -191,14 +198,29 @@ const jsFetchSites = jsFiles.flatMap(relativePath => {
   const references = javascriptFetchReferences(relativePath);
   return references.length === 0 ? [] : [{ relativePath, references }];
 });
+const manifestFetch = jsFetchSites.find(site => site.relativePath === 'src/net/updateManifestClient.ts');
+const remoteConfigFetch = jsFetchSites.find(site => site.relativePath === 'src/state/remoteConfig.ts');
 requirePolicy(
-  jsFetchSites.length === 1 &&
-    jsFetchSites[0].relativePath === 'src/net/updateManifestClient.ts' &&
-    jsFetchSites[0].references.length === 1 &&
-    jsFetchSites[0].references[0].directGitHubCall,
-  `src: expected exactly one direct fetch(GITHUB_MANIFEST_URL, ...) reference in updateManifestClient.ts; found ${JSON.stringify(
-    jsFetchSites,
-  )}`,
+  jsFetchSites.length === 2 &&
+    manifestFetch?.references.length === 1 && manifestFetch.references[0].directGitHubCall &&
+    remoteConfigFetch?.references.length === 1 && remoteConfigFetch.references[0].directRemoteConfigCall,
+  `src: expected only the pinned update-manifest and remote-configuration fetches; found ${JSON.stringify(jsFetchSites)}`,
+);
+const remoteConfigSource = parseSourceFile('src/state/remoteConfig.ts');
+const remoteUrlDeclarations = [];
+function visitRemoteUrl(node) {
+  if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'REMOTE_CONFIG_URL') {
+    remoteUrlDeclarations.push(node);
+  }
+  ts.forEachChild(node, visitRemoteUrl);
+}
+visitRemoteUrl(remoteConfigSource);
+requirePolicy(
+  remoteUrlDeclarations.length === 1 &&
+    (remoteUrlDeclarations[0].parent.flags & ts.NodeFlags.Const) !== 0 &&
+    remoteUrlDeclarations[0].initializer && ts.isStringLiteral(remoteUrlDeclarations[0].initializer) &&
+    remoteUrlDeclarations[0].initializer.text === 'https://raw.githubusercontent.com/gam81557-ui/Coffee-Net/main/Maintenance.json',
+  'remoteConfig.ts: REMOTE_CONFIG_URL must be pinned to the requested configuration document',
 );
 
 // The manifest URLs are a FOREVER CONTRACT with shipped clients and exist in exactly two source
@@ -218,7 +240,7 @@ requirePolicy(
 );
 requirePolicy(
   /\bfetch\s*\(\s*GITHUB_MANIFEST_URL\s*,/.test(manifestClient),
-  'updateManifestClient.ts: the sole JS fetch must receive GITHUB_MANIFEST_URL directly',
+  'updateManifestClient.ts: the manifest JS fetch must receive GITHUB_MANIFEST_URL directly',
 );
 requirePolicy(
   manifestClient.includes(`const DIRECT_MANIFEST_URL = '${directManifest}'`) &&

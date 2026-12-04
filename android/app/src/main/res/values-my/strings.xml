@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_notification_channel">OpenRung VPN</string>
-    <string name="vpn_notification_title">OpenRung VPN</string>
-    <string name="vpn_notification_preparing">OpenRung VPN ကို ပြင်ဆင်နေသည်</string>
+    <string name="vpn_notification_channel">A NET VPN</string>
+    <string name="vpn_notification_title">A NET VPN</string>
+    <string name="vpn_notification_preparing">A NET VPN ကို ပြင်ဆင်နေသည်</string>
     <string name="vpn_notification_connected">%1$s မှတစ်ဆင့် ချိတ်ဆက်ပြီး</string>
     <string name="relay_location_unknown">မသိသော တည်နေရာ</string>
     <string name="status_disconnected">ချိတ်ဆက်မှု ပြတ်နေသည်</string>

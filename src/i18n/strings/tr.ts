@@ -70,6 +70,19 @@ export const tr: Partial<Strings> = {
 
   // Exit node list view.
   listContentDescription: 'Mevcut çıkış düğümlerinin listesi',
+  remoteRetry: 'Tekrar dene',
+  serverSection: 'Sunucular',
+  serverAllCountries: 'Tüm ülkeler',
+  serverFastest: 'En hızlı sunucu',
+  serverAutoSubtitle: 'En uygun röleyi otomatik seç',
+  serverSearch: 'Ülke veya şehir ara',
+  serverNoResults: 'Eşleşen ülke yok',
+  serverClose: 'Kapat',
+  serverCountryAuto: 'Otomatik bağlan',
+  serverRelayNumber: (number: number) => `Röle ${number}`,
+  serverProtected: 'KORUNUYOR',
+  serverUnprotected: 'KORUNMUYOR',
+  serverQuickConnect: 'HIZLI BAĞLAN',
   listRelayCount: (count: number) => (count === 1 ? '1 röle' : `${count} röle`),
 
   // Debug console (diagnostics).

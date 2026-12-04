@@ -2,16 +2,14 @@
  * Floating glass control card anchored above the tab bar on the home screen:
  * a live status row and the primary connect action.
  *
- * The status row reads "● STATUS … auto select relay" until the tunnel is up. Once
- * connected it names the session instead, like the iOS widget's connected face:
- * the relay's name and country flag, its class badge, and a ticking uptime
- * clock on the trailing edge. A failed connect adds the reason on its own line
- * under the row, so it is readable without opening the debug console.
+ * The status row shows protection or connection progress and the session timer.
+ * A second line names the connected relay and its class, or the automatic target
+ * while disconnected. A failed connect adds the reason below the status.
  *
  * The connect button narrates the whole connection lifecycle instead of
  * flipping between two labels:
  *
- *  - disconnected/failed: outlined, "CONNECT";
+ *  - disconnected/failed: outlined, "QUICK CONNECT";
  *  - preparing/connecting: a green disc grows out of the exact point the user
  *    tapped (clipped by the button), creeping towards ~85% while the tunnel
  *    is negotiated, with the live status as the label;
@@ -71,7 +69,7 @@ function buttonLabel(s: Strings, status: ConnectionStatus): string {
       return statusLabel(s, status).toUpperCase();
     case 'disconnected':
     case 'failed':
-      return s.actionConnect;
+      return s.serverQuickConnect;
   }
 }
 
@@ -120,7 +118,9 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
       }
       // The button resized (window resize on iPad / iPhone Duo): keep the anchor but
       // re-stretch the disc so a full fill still reaches every corner.
-      setFillGeometry(current => (current == null ? current : geometryFor(current.x, current.y)));
+      setFillGeometry(current =>
+        current == null ? current : geometryFor(current.x, current.y),
+      );
     },
     [geometryFor],
   );
@@ -130,7 +130,9 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
       // Anchor the fill at the touch point — but never move a disc that is
       // mid-growth (cancel taps while connecting would make it jump).
       if (!isWorking) {
-        setFillGeometry(geometryFor(event.nativeEvent.locationX, event.nativeEvent.locationY));
+        setFillGeometry(
+          geometryFor(event.nativeEvent.locationX, event.nativeEvent.locationY),
+        );
       }
     },
     [isWorking, geometryFor],
@@ -192,36 +194,42 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
     <View style={styles.card}>
       <View style={styles.statusRow}>
         <StatusDot status={status} />
-        {isConnected && relayName != null ? (
-          <>
-            <Text
-              style={styles.sessionRelayText}
-              numberOfLines={1}
-              // The status word is not drawn in this state; keep it for screen readers.
-              accessibilityLabel={`${statusLabel(s, status)}: ${relayName}`}
-            >
-              {relayName}
-            </Text>
-            {relayCountryCode != null ? (
-              <Text style={styles.flag}>{countryFlag(relayCountryCode)}</Text>
-            ) : null}
-            {relayClass != null ? <RelayClassBadge nodeClass={relayClass} /> : null}
-            <View style={styles.rowFill} />
-            {connectedAtMs != null ? (
-              <SessionTimer connectedAtMs={connectedAtMs} style={styles.timerText} />
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Text style={styles.statusText} numberOfLines={1} ellipsizeMode="tail">
-              {statusLabel(s, status).toUpperCase()}
-            </Text>
-            <Text style={styles.relayText} numberOfLines={1}>
-              {relayName ?? s.relayAuto}
-            </Text>
-          </>
-        )}
+        <Text style={styles.statusText} numberOfLines={1} ellipsizeMode="tail">
+          {status === 'connected'
+            ? s.serverProtected
+            : status === 'disconnected'
+            ? s.serverUnprotected
+            : statusLabel(s, status).toUpperCase()}
+        </Text>
+        <View style={styles.rowFill} />
+        {isConnected && connectedAtMs != null ? (
+          <SessionTimer
+            connectedAtMs={connectedAtMs}
+            style={styles.timerText}
+          />
+        ) : null}
       </View>
+      {isConnected && relayName != null ? (
+        <View style={styles.statusRow}>
+          <Text
+            style={styles.sessionRelayText}
+            numberOfLines={1}
+            accessibilityLabel={`${statusLabel(s, status)}: ${relayName}`}
+          >
+            {relayName}
+          </Text>
+          {relayCountryCode != null ? (
+            <Text style={styles.flag}>{countryFlag(relayCountryCode)}</Text>
+          ) : null}
+          {relayClass != null ? (
+            <RelayClassBadge nodeClass={relayClass} />
+          ) : null}
+        </View>
+      ) : (
+        <Text style={styles.relayText} numberOfLines={1}>
+          {relayName ?? s.relayAuto}
+        </Text>
+      )}
 
       {status === 'failed' && errorText != null && errorText.length > 0 ? (
         <Text
@@ -263,7 +271,11 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
           />
         ) : null}
         <View style={styles.buttonContent} pointerEvents="none">
-          <PowerIcon color={palette.terminalGreen} size={18} strokeWidth={2.2} />
+          <PowerIcon
+            color={palette.terminalGreen}
+            size={18}
+            strokeWidth={2.2}
+          />
           <Text style={styles.buttonLabelGreen}>{label}</Text>
         </View>
         <Animated.View
@@ -274,7 +286,6 @@ export const ConnectCard = React.memo(function ConnectCardComponent({
           <Text style={styles.buttonLabelDark}>{label}</Text>
         </Animated.View>
       </Pressable>
-
     </View>
   );
 });

@@ -19,3 +19,6 @@
 -keepclasseswithmembers class com.openrung.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# Unity Ads SDK
+-keep class com.unity3d.ads.** { *; }

@@ -22,6 +22,7 @@ import { AppState, Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { NativeTabs } from './src/components/NativeTabs';
+import { RemoteConfigModal } from './src/components/RemoteConfigModal';
 import { TabBar, type AppTab } from './src/components/TabBar';
 import { LanguageProvider } from './src/i18n';
 import { subscribeBackPress } from './src/native/backPress';
@@ -39,6 +40,7 @@ import {
   useAppSelector,
 } from './src/state/store';
 import { startUpdateCheck } from './src/state/updateCheck';
+import { initializeRemoteConfig } from './src/state/remoteConfig';
 import { palette } from './src/theme';
 
 /** Screens pushed over the tabs (each has its own back arrow). */
@@ -48,6 +50,7 @@ function App(): React.JSX.Element {
   // Kick off the fail-open update check (hydrate + throttled fetch + foreground re-checks).
   // It never gates rendering: the manifest only ever changes what AppRoutes shows.
   useEffect(() => startUpdateCheck(), []);
+  useEffect(() => { initializeRemoteConfig(); }, []);
 
   // Publish this session's split-tunnel default at launch (not only when the sub-screen mounts):
   // selections are session-scoped, so native may still be routing the PREVIOUS session's choice
@@ -74,6 +77,7 @@ function App(): React.JSX.Element {
       <LanguageProvider>
         <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
         <AppRoutes />
+        <RemoteConfigModal />
       </LanguageProvider>
     </SafeAreaProvider>
   );

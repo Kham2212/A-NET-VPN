@@ -52,11 +52,17 @@ internal class UnityAdsInitialization(
                 pending.forEach { it(ok) }
             }
         }
+        if (cleanGameId.isEmpty()) {
+            finish(false, "INIT_FAILED: INVALID_ARGUMENT - Unity Game ID is empty")
+            return
+        }
         try {
             start(context.applicationContext, cleanGameId, testMode, object : IUnityAdsInitializationListener {
                 override fun onInitializationComplete() = finish(true, "READY")
-                override fun onInitializationFailed(error: UnityAds.UnityAdsInitializationError, message: String) =
-                    finish(false, "INIT_FAILED: ${error.name} - $message")
+                override fun onInitializationFailed(error: UnityAds.UnityAdsInitializationError?, message: String?) {
+                    val detail = message?.let { " - $it" }.orEmpty()
+                    finish(false, "INIT_FAILED: ${error?.name ?: "UNKNOWN"}$detail")
+                }
             })
         } catch (error: RuntimeException) {
             finish(false, "INIT_FAILED: ${error.javaClass.simpleName} - ${error.message.orEmpty()}")

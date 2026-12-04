@@ -1297,7 +1297,7 @@ Appendix A.
 
 ---
 
-### Unity Ads Android SDK (4.12.5)
+### Unity Ads Android SDK (4.14.1)
 
 Android rewarded ads and banners use the Unity Ads SDK under the [Unity Monetization Services Terms of Service](https://unity3d.com/legal/monetization-services-terms-of-service).
 

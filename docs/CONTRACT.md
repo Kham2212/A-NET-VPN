@@ -722,12 +722,18 @@ used as evidence that Reality or WSS carried end-to-end traffic.
   and `getInstalledApps()` resolves `[]`.
 
 <!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3655ad6fceb9ecb022d87a86c2a4fd8f5c5cb322296e3a123c288cd2b35c054 -->
+
 - Manifest: INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE,
   FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS; service
   `.vpn.OpenRungVpnService` with BIND_VPN_SERVICE + specialUse;
-  `networkSecurityConfig=@xml/network_security_config` — cleartext HTTP denied for
-  all hosts (discovery, telemetry, geo and probes are all HTTPS; see ARCHITECTURE.md
-  § "Network transport").
+  `networkSecurityConfig=@xml/network_security_config` — cleartext HTTP denied except
+  for exact hosts `127.0.0.1` and `localhost` for Unity Ads. Discovery, telemetry,
+  geo and probes use HTTPS (see ARCHITECTURE.md § "Network transport").
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Gradle: serialization plugin (Kotlin 2.1.20), kotlinx-serialization-json 1.7.3,
   kotlinx-coroutines-android 1.9.0, conditional `implementation(files("libs/libbox.aar"))`
   (file is copied locally, git-ignored). Status strings the service logs live in

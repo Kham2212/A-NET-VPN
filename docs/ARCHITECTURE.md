@@ -99,13 +99,17 @@ other way as the six bridge methods (`prepare`, `connect`, `disconnect`,
 
 ## Network transport
 
-Every production endpoint the app talks to is HTTPS. Both platforms enforce
-this at the OS layer: iOS runs default App Transport Security (no exceptions),
-and the Android `network_security_config.xml` denies cleartext for all hosts.
-There is no `http://` production endpoint anywhere in the app. The WSS ticket
-URL parser has one code-level development allowance for an explicit
-literal-loopback HTTP base; it cannot authorize a remote cleartext endpoint or
-weaken the production OS policy.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5f9d13f3a8dcc995ae306cd64c4b26f2a645c89ce3952ed9b470eefa6c18c948 -->
+
+Production endpoints use HTTPS. iOS runs default App Transport Security (no
+exceptions). Android permits HTTP only for the exact hosts `localhost` and
+`127.0.0.1` for the Unity Ads WebView. The WSS ticket URL parser retains its
+separate development allowance for an explicit literal-loopback HTTP base. It
+cannot authorize a remote cleartext endpoint.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - **Eligible direct broker requests attempt opportunistic ECH with verified
   ordinary-TLS fallback.** Go `brokerapi` owns request policy, headers,

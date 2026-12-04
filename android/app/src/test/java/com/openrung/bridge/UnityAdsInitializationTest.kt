@@ -75,4 +75,26 @@ class UnityAdsInitializationTest {
         assertEquals("INIT_FAILED: NoClassDefFoundError - SDK dependency unavailable", gate.status)
         assertEquals(listOf(false, false), results)
     }
+
+    @Test fun missingSdkErrorCodeStillReportsTheFullMessage() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val results = mutableListOf<Boolean>()
+        val gate = UnityAdsInitialization { _, _, _, listener ->
+            listener.onInitializationFailed(null, "First line\nSecond line")
+        }
+        gate.initialize(activity, "800487776", false) { results.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("INIT_FAILED: UNKNOWN - First line\nSecond line", gate.status)
+        assertEquals(listOf(false), results)
+    }
+
+    @Test fun blankGameIdDoesNotReachTheSdk() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val results = mutableListOf<Boolean>()
+        val gate = UnityAdsInitialization { _, _, _, _ -> error("SDK should not be called") }
+        gate.initialize(activity, "   ", false) { results.add(it) }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("INIT_FAILED: INVALID_ARGUMENT - Unity Game ID is empty", gate.status)
+        assertEquals(listOf(false), results)
+    }
 }

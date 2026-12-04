@@ -7,8 +7,10 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.openrung.bridge.OpenRungVpnPackage
+import com.openrung.bridge.UnityAdsRuntime
 
 class MainApplication : Application(), ReactApplication {
+  internal val unityAds by lazy { UnityAdsRuntime() }
 
   override val reactHost: ReactHost by lazy {
     getDefaultReactHost(
@@ -17,7 +19,7 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           // Packages that cannot be autolinked yet can be added manually here, for example:
           // add(MyReactNativePackage())
-          add(OpenRungVpnPackage())
+          add(OpenRungVpnPackage(unityAds))
         },
     )
   }

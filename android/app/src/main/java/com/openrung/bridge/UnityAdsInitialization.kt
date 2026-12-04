@@ -30,7 +30,15 @@ internal class UnityAdsInitialization(
         val cleanGameId = gameId.trim()
         val requested = cleanGameId to testMode
         if (identity != null && identity != requested) {
-            callback(false)
+            if (status == "INITIALIZING") {
+                // Unity can retry after a reported failure, but cannot switch a live identity.
+                whenReady { ok ->
+                    if (!ok && identity == null) initialize(context, gameId, testMode, callback)
+                    else callback(false)
+                }
+            } else {
+                callback(false)
+            }
             return
         }
         if (status == "READY" || status == "INITIALIZING") {
@@ -44,7 +52,7 @@ internal class UnityAdsInitialization(
         val timeout = Runnable {
             if (status == "INITIALIZING" && generation == attempt) {
                 status = "INIT_FAILED: TIMEOUT"
-                identity = null
+                // The SDK may still be running; do not switch game IDs after a local timeout.
                 val pending = waiters.toList()
                 waiters.clear()
                 pending.forEach { it(false) }

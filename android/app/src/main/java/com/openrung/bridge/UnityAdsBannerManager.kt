@@ -34,7 +34,7 @@ internal class UnityAdsBannerHost(
     private val initialization: UnityAdsInitialization,
 ) : FrameLayout(reactContext) {
     private var banner: BannerView? = null
-    private var placement: String? = null
+    private var placement: String? = UnityAdsDefaults.BANNER
     private var generation = 0
     private var retries = 0
     private val retry = Runnable { requestBanner() }

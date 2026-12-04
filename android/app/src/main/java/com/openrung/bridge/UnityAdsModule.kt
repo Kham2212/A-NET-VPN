@@ -6,24 +6,16 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.common.LifecycleState
-import android.os.Handler
-import android.os.Looper
 import com.openrung.vpn.AccessDeadline
-import com.unity3d.ads.IUnityAdsLoadListener
 import com.unity3d.ads.IUnityAdsShowListener
 import com.unity3d.ads.UnityAds
 import com.unity3d.ads.UnityAdsShowOptions
 
 internal class UnityAdsModule(
     private val context: ReactApplicationContext,
-    private val initialization: UnityAdsInitialization,
+    private val runtime: UnityAdsRuntime,
 ) : ReactContextBaseJavaModule(context) {
-    private val ready = mutableSetOf<String>()
-    private val loading = mutableMapOf<String, MutableList<Promise>>()
-    private val loadTimeouts = mutableMapOf<String, Runnable>()
-    private val main = Handler(Looper.getMainLooper())
-    private var showing = false
-    private val statuses = mutableMapOf<String, String>()
+    private val initialization get() = runtime.initialization
     private var initializationOverride: String? = null
     private var initializationRequest = 0
 
@@ -34,7 +26,7 @@ internal class UnityAdsModule(
         UiThreadUtil.runOnUiThread {
             val request = ++initializationRequest
             initializationOverride = null
-            initialization.initialize(context.applicationContext, gameId, testMode) {
+            runtime.configure(context.applicationContext, gameId, testMode) {
                 if (request == initializationRequest) {
                     initializationOverride = if (!it &&
                         (initialization.status == "READY" || initialization.status == "INITIALIZING")
@@ -49,56 +41,14 @@ internal class UnityAdsModule(
     fun getRewardedStatus(placementId: String, promise: Promise) = context.runOnUiQueueThread {
         promise.resolve(
             if (initializationOverride != null) initializationOverride
-            else if (initialization.status == "READY") statuses[placementId] ?: "READY"
+            else if (initialization.status == "READY") runtime.status(placementId)
             else initialization.status,
         )
     }
 
     @ReactMethod
     fun loadRewardedAd(placementId: String, promise: Promise) = context.runOnUiQueueThread {
-        // Coalesce calls even while initializing, then release all callers on load or failure.
-        val waiters = loading.getOrPut(placementId) { mutableListOf() }
-        waiters.add(promise)
-        if (waiters.size > 1) return@runOnUiQueueThread
-        val timeout = Runnable {
-            if (loading[placementId] === waiters) {
-                statuses[placementId] = "LOAD_TIMEOUT"
-                resolveLoad(placementId, false)
-            }
-        }
-        loadTimeouts[placementId] = timeout
-        main.postDelayed(timeout, 20_000)
-        initialization.whenReady { ok ->
-            if (loading[placementId] === waiters) {
-                if (ok && !showing) load(placementId) else resolveLoad(placementId, false)
-            }
-        }
-    }
-
-    private fun resolveLoad(placementId: String, ok: Boolean) {
-        loadTimeouts.remove(placementId)?.let { main.removeCallbacks(it) }
-        loading.remove(placementId)?.forEach { it.resolve(ok) }
-    }
-
-    private fun load(placementId: String) {
-        if (placementId in ready) {
-            resolveLoad(placementId, true)
-            return
-        }
-        val request = loading[placementId]
-        fun finish(ok: Boolean, status: String) = context.runOnUiQueueThread {
-            if (loading[placementId] !== request) return@runOnUiQueueThread
-            if (ok) ready.add(placementId)
-            statuses[placementId] = status
-            resolveLoad(placementId, ok)
-        }
-        statuses[placementId] = "LOADING"
-        try {
-            UnityAds.load(placementId, object : IUnityAdsLoadListener {
-                override fun onUnityAdsAdLoaded(id: String) = finish(true, "LOADED")
-                override fun onUnityAdsFailedToLoad(id: String, error: UnityAds.UnityAdsLoadError, message: String) = finish(false, error.name)
-            })
-        } catch (_: RuntimeException) { finish(false, "LOAD_FAILED") }
+        runtime.load(placementId) { promise.resolve(it) }
     }
 
     @ReactMethod
@@ -112,20 +62,20 @@ internal class UnityAdsModule(
     private fun show(id: String, resolve: (String) -> Unit) = context.runOnUiQueueThread {
         val activity = context.currentActivity
         if (activity == null || activity.isFinishing || activity.isDestroyed ||
-            context.lifecycleState != LifecycleState.RESUMED || showing || !ready.remove(id)
+            context.lifecycleState != LifecycleState.RESUMED || runtime.showing || !runtime.consume(id)
         ) {
-            statuses[id] = "SHOW_UNAVAILABLE"
+            runtime.report(id, "SHOW_UNAVAILABLE")
             resolve("unavailable")
             return@runOnUiQueueThread
         }
-        showing = true
-        statuses[id] = "SHOWING"
+        runtime.showing = true
+        runtime.report(id, "SHOWING")
         var resolved = false
         fun finish(result: String, status: String = result.uppercase()) = context.runOnUiQueueThread {
             if (resolved) return@runOnUiQueueThread
             resolved = true
-            showing = false
-            statuses[id] = status
+            runtime.showing = false
+            runtime.report(id, status)
             resolve(result)
         }
         try {

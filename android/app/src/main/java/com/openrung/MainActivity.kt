@@ -28,6 +28,7 @@ class MainActivity : ReactActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    (application as MainApplication).unityAds.start(applicationContext)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) holdSplashUntilReactDraws()
   }
 

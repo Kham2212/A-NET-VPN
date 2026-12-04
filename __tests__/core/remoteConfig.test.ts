@@ -146,3 +146,27 @@ test('offline launch retains the default support card', async () => {
   await remote.initializeRemoteConfig();
   expect(remote.getRemoteConfig().support).toEqual(remote.defaultSupport);
 });
+
+test('notice button falls back to Join Channel only when there is a link', () => {
+  expect(
+    remote.parseRemoteConfig({
+      notice: { enabled: true, actionUrl: '  https://t.me/example  ' },
+    }).notice,
+  ).toMatchObject({
+    buttonText: 'Join Channel',
+    actionUrl: 'https://t.me/example',
+  });
+  expect(
+    remote.parseRemoteConfig({ notice: { enabled: true, actionUrl: '   ' } })
+      .notice,
+  ).toMatchObject({ buttonText: 'OK', actionUrl: '' });
+  expect(
+    remote.parseRemoteConfig({
+      notice: {
+        enabled: true,
+        actionUrl: 'https://example.org',
+        buttonText: 'View updates',
+      },
+    }).notice,
+  ).toMatchObject({ buttonText: 'View updates' });
+});

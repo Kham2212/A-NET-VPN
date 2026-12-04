@@ -61,6 +61,7 @@ test('maintenance takes priority, cannot be dismissed by back, and retries', asy
   });
   const tree = await render();
   expect(tree.root.findAllByProps({ children: 'News' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ children: 'Close' })).toHaveLength(0);
   tree.root.findByType(Modal).props.onRequestClose();
   expect(dismissRemoteNotice).not.toHaveBeenCalled();
   await ReactTestRenderer.act(async () => {
@@ -81,6 +82,7 @@ test('notice button dismisses without URL and opens the supplied URL when presen
   };
   state.mockReturnValue({ maintenance: null, notice, loading: false });
   const tree = await render();
+  expect(tree.root.findAllByProps({ children: 'Close' })).toHaveLength(0);
   await ReactTestRenderer.act(async () => {
     button(tree, 'OK').props.onPress();
   });
@@ -98,6 +100,39 @@ test('notice button dismisses without URL and opens the supplied URL when presen
     button(tree, 'OK').props.onPress();
   });
   expect(openURL).toHaveBeenCalledWith('https://example.org');
+  expect(dismissRemoteNotice).toHaveBeenCalledTimes(1);
+  await ReactTestRenderer.act(async () => {
+    tree.unmount();
+  });
+  openURL.mockRestore();
+});
+
+test('link notice provides separate configurable action and Close buttons', async () => {
+  state.mockReturnValue({
+    maintenance: null,
+    notice: {
+      title: 'Welcome',
+      message: 'Join us',
+      actionUrl: 'https://t.me/example',
+      buttonText: 'Join Channel',
+    },
+    loading: false,
+  });
+  const openURL = jest
+    .spyOn(Linking, 'openURL')
+    .mockRejectedValue(new Error('no handler'));
+  const tree = await render();
+  expect(button(tree, 'Join Channel')).toBeDefined();
+  expect(button(tree, 'Close')).toBeDefined();
+  await ReactTestRenderer.act(async () => {
+    button(tree, 'Join Channel').props.onPress();
+    await Promise.resolve();
+  });
+  expect(openURL).toHaveBeenCalledWith('https://t.me/example');
+  expect(dismissRemoteNotice).not.toHaveBeenCalled();
+  await ReactTestRenderer.act(async () => {
+    button(tree, 'Close').props.onPress();
+  });
   expect(dismissRemoteNotice).toHaveBeenCalledTimes(1);
   await ReactTestRenderer.act(async () => {
     tree.unmount();

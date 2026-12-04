@@ -95,26 +95,45 @@ export function RemoteConfigModal(): React.JSX.Element | null {
           >
             <Text style={styles.message}>{content.message}</Text>
           </ScrollView>
-          <Pressable
-            accessibilityRole="button"
-            disabled={blocked && loading}
-            onPress={
-              blocked
-                ? () => {
-                    refreshRemoteConfig();
-                  }
-                : onNoticeAction
-            }
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-          >
-            {blocked && loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.buttonText}>
-                {blocked ? s.remoteRetry : notice?.buttonText}
-              </Text>
-            )}
-          </Pressable>
+          <View style={styles.actions}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={blocked && loading}
+              onPress={
+                blocked
+                  ? () => {
+                      refreshRemoteConfig();
+                    }
+                  : onNoticeAction
+              }
+              style={({ pressed }) => [
+                styles.button,
+                styles.primaryAction,
+                pressed && styles.pressed,
+              ]}
+            >
+              {blocked && loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.buttonText}>
+                  {blocked ? s.remoteRetry : notice?.buttonText}
+                </Text>
+              )}
+            </Pressable>
+            {!blocked && notice?.actionUrl ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={dismissRemoteNotice}
+                style={({ pressed }) => [
+                  styles.button,
+                  styles.secondaryAction,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.buttonText}>{s.serverClose}</Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       </View>
     </Modal>
@@ -170,6 +189,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 22,
     textAlign: 'center',
+  },
+  actions: { flexDirection: 'row', alignSelf: 'stretch', gap: 10 },
+  primaryAction: { flex: 2 },
+  secondaryAction: {
+    flex: 1,
+    backgroundColor: '#18263B',
+    borderColor: '#355071',
+    borderWidth: 1,
   },
   button: {
     alignSelf: 'stretch',

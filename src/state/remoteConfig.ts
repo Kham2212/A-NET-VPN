@@ -71,6 +71,7 @@ export function parseRemoteConfig(value: unknown): RemoteConfig {
   }
   const maintenance = record(root.maintenance);
   const notice = record(root.notice);
+  const noticeActionUrl = text(notice?.actionUrl);
   const maintenanceEnabled =
     root.maintenance === true ||
     root.isMaintenance === true ||
@@ -136,8 +137,11 @@ export function parseRemoteConfig(value: unknown): RemoteConfig {
       ? {
           title: text(notice?.title, 'Notice'),
           message: text(notice?.message),
-          buttonText: text(notice?.buttonText, 'OK'),
-          actionUrl: text(notice?.actionUrl),
+          buttonText: text(
+            notice?.buttonText,
+            noticeActionUrl ? 'Join Channel' : 'OK',
+          ),
+          actionUrl: noticeActionUrl,
         }
       : null,
   };

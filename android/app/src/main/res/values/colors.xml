@@ -2,4 +2,5 @@
 <resources>
     <!-- palette.screen (src/theme.ts): splash and window background. -->
     <color name="splash_background">#030604</color>
+    <color name="launcher_background">#0B1528</color>
 </resources>

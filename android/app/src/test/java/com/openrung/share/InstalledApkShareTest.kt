@@ -65,7 +65,7 @@ class InstalledApkShareTest {
         val error = assertThrows(ApkShareException::class.java) {
             InstalledApkShare.requireShareableApk(
                 sourceApk.path,
-                arrayOf("/data/app/com.openrung.mobile/split_config.arm64_v8a.apk"),
+                arrayOf("/data/app/com.anet.vpn/split_config.arm64_v8a.apk"),
             )
         }
 

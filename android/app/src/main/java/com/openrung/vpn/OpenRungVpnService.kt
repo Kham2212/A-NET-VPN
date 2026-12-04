@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.openrung.BuildConfig
 import com.openrung.MainActivity
 import com.openrung.R
 import com.openrung.config.AppConfig
@@ -183,13 +184,13 @@ class OpenRungVpnService : VpnService() {
     }
 
     companion object {
-        private const val ACTION_CONNECT = "com.openrung.action.CONNECT"
-        private const val ACTION_DISCONNECT = "com.openrung.action.DISCONNECT"
-        private const val ACTION_REAPPLY = "com.openrung.action.REAPPLY"
+        private val ACTION_CONNECT = "${BuildConfig.APPLICATION_ID}.action.CONNECT"
+        private val ACTION_DISCONNECT = "${BuildConfig.APPLICATION_ID}.action.DISCONNECT"
+        private val ACTION_REAPPLY = "${BuildConfig.APPLICATION_ID}.action.REAPPLY"
         private const val EXTRA_BROKER_URL = "broker_url"
         private const val EXTRA_TARGET_COUNTRY = "target_country"
         private const val EXTRA_TARGET_RELAY_ID = "target_relay_id"
-        private const val NOTIFICATION_CHANNEL_ID = "openrung_vpn"
+        private val NOTIFICATION_CHANNEL_ID = "${BuildConfig.APPLICATION_ID}.vpn"
         private const val NOTIFICATION_ID = 2001
 
         fun connectIntent(

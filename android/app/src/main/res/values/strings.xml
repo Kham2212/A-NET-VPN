@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">OpenRung</string>
-    <string name="vpn_notification_channel">OpenRung VPN</string>
-    <string name="vpn_notification_title">OpenRung VPN</string>
-    <string name="vpn_notification_preparing">Preparing OpenRung VPN</string>
+    <string name="app_name">A NET</string>
+    <string name="vpn_notification_channel">A NET VPN</string>
+    <string name="vpn_notification_title">A NET VPN</string>
+    <string name="vpn_notification_preparing">Preparing A NET VPN</string>
     <string name="vpn_notification_connected">Connected through %1$s</string>
     <string name="relay_location_unknown">Unknown location</string>
     <string name="status_disconnected">Disconnected</string>

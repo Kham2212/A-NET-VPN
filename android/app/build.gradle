@@ -44,9 +44,8 @@ android {
 
     namespace "com.openrung"
     defaultConfig {
-        // applicationId differs from the namespace (contract §2) so this prototype installs
-        // side-by-side with the production com.openrung.client app.
-        applicationId "com.openrung.mobile"
+        // The Kotlin namespace stays com.openrung; Android installs this app under A NET's ID.
+        applicationId "com.anet.vpn"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 21

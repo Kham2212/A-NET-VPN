@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vpn_notification_channel">OpenRung VPN</string>
-    <string name="vpn_notification_title">OpenRung VPN</string>
-    <string name="vpn_notification_preparing">Đang chuẩn bị OpenRung VPN</string>
+    <string name="vpn_notification_channel">A NET VPN</string>
+    <string name="vpn_notification_title">A NET VPN</string>
+    <string name="vpn_notification_preparing">Đang chuẩn bị A NET VPN</string>
     <string name="vpn_notification_connected">Đã kết nối qua %1$s</string>
     <string name="relay_location_unknown">Vị trí không xác định</string>
     <string name="status_disconnected">Đã ngắt kết nối</string>

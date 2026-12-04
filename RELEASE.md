@@ -366,7 +366,7 @@ reverting the app version, never a hidden legacy-transport switch.
 Install the signed `assembleRelease` artifact on an Android device and confirm
 that Settings → General → "Share OpenRung offline" opens the system sharesheet
 with an `OpenRung-<version>.apk` attachment.
-`adb shell pm path com.openrung.mobile` must report exactly one APK path for the
+`adb shell pm path com.anet.vpn` must report exactly one APK path for the
 release used in this test. The app intentionally refuses installs with
 `splitSourceDirs`, because their `sourceDir` is only `base.apk` and cannot be
 installed independently on the receiving phone. Complete one offline

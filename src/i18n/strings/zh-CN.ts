@@ -11,7 +11,7 @@ export const zhCN: Partial<Strings> = {
   settingsTitle: '设置',
   backContentDescription: '返回',
   languageSettingTitle: '语言',
-  languageSettingSubtitle: '使用系统语言，或为 OpenRung 选择语言。',
+  languageSettingSubtitle: '使用系统语言，或为 A NET 选择语言。',
   languageSystem: '跟随系统',
   languageEnglish: 'English',
   languageSimplifiedChinese: '简体中文',
@@ -101,12 +101,6 @@ export const zhCN: Partial<Strings> = {
   licensesFullTextTitle: '完整许可文本',
   licensesFullTextSubtitle: 'GNU GPL-3.0 及第三方声明。',
   licensesComponentsHeader: '组件',
-  shareApkTitle: '离线分享 OpenRung',
-  shareApkSubtitle: '无需互联网，将此 APK 发送到附近的 Android 手机。',
-  shareApkErrorTitle: '无法分享 OpenRung',
-  shareApkErrorBody: '无法分享 APK。请保持 OpenRung 打开并重试。',
-  shareApkSplitInstallError:
-    '此版本由多个 APK 文件安装，无法安全分享。请安装 OpenRung 独立 APK 后使用离线分享。',
   shareAppStoreTitle: '分享 OpenRung',
   shareAppStoreSubtitle:
     '发送 App Store 链接，供他人安装 OpenRung。',

@@ -58,8 +58,8 @@ export const AppConfig = {
   TELEGRAM_URL: 'https://t.me/openrung_bot',
 
   /**
-   * App Store page for the iOS app, shared from Settings → "Share OpenRung" (the iOS counterpart
-   * of Android's offline APK sharing) and opened by the "Update" buttons. The numeric ID is the
+   * App Store page for the iOS app, shared from Settings → "Share OpenRung"
+   * and opened by the "Update" buttons. The numeric ID is the
    * app's Apple ID in App Store Connect; the Settings row hides itself whenever this is empty.
    */
   APP_STORE_URL: 'https://apps.apple.com/app/id6791778805',

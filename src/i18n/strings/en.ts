@@ -17,7 +17,7 @@ export const en = {
   backContentDescription: 'Back',
   openContentDescription: 'Open',
   languageSettingTitle: 'Language',
-  languageSettingSubtitle: 'Use system language or choose one for OpenRung.',
+  languageSettingSubtitle: 'Use system language or choose one for A NET.',
   speedTestSettingTitle: 'Speed test',
   speedTestSettingSubtitle: 'Opens fast.com in your browser',
   speedTestRequiresConnection: 'Connect first to measure the tunnel',
@@ -78,13 +78,6 @@ export const en = {
   licensesFullTextTitle: 'Full license texts',
   licensesFullTextSubtitle: 'GNU GPL-3.0 and third-party notices.',
   licensesComponentsHeader: 'Components',
-  shareApkTitle: 'Share OpenRung offline',
-  shareApkSubtitle: 'Send this APK to a nearby Android phone without internet.',
-  shareApkErrorTitle: 'Unable to share OpenRung',
-  shareApkErrorBody:
-    'The APK could not be shared. Keep OpenRung open and try again.',
-  shareApkSplitInstallError:
-    'This copy was installed as multiple APK files and cannot be shared safely. Install the standalone OpenRung APK to use offline sharing.',
   shareAppStoreTitle: 'Share OpenRung',
   shareAppStoreSubtitle:
     'Send the App Store link so others can install OpenRung.',

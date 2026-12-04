@@ -12,7 +12,7 @@ export const fa: Partial<Strings> = {
   backContentDescription: 'بازگشت',
   languageSettingTitle: 'زبان',
   languageSettingSubtitle:
-    'از زبان سیستم استفاده کنید یا زبانی برای OpenRung انتخاب کنید.',
+    'از زبان سیستم استفاده کنید یا زبانی برای A NET انتخاب کنید.',
   languageSystem: 'پیش‌فرض سیستم',
   languageEnglish: 'English',
   languageSimplifiedChinese: '简体中文',
@@ -101,14 +101,6 @@ export const fa: Partial<Strings> = {
   licensesFullTextTitle: 'متن کامل مجوزها',
   licensesFullTextSubtitle: 'GNU GPL-3.0 و اعلان‌های اشخاص ثالث.',
   licensesComponentsHeader: 'مؤلفه‌ها',
-  shareApkTitle: 'اشتراک‌گذاری آفلاین OpenRung',
-  shareApkSubtitle:
-    'این فایل APK را بدون اینترنت به یک گوشی Android نزدیک بفرستید.',
-  shareApkErrorTitle: 'اشتراک‌گذاری OpenRung ممکن نیست',
-  shareApkErrorBody:
-    'فایل APK قابل اشتراک‌گذاری نبود. OpenRung را باز نگه دارید و دوباره تلاش کنید.',
-  shareApkSplitInstallError:
-    'این نسخه با چند فایل APK نصب شده است و نمی‌توان آن را به‌طور امن به اشتراک گذاشت. برای اشتراک‌گذاری آفلاین، فایل APK مستقل OpenRung را نصب کنید.',
   shareAppStoreTitle: 'اشتراک‌گذاری OpenRung',
   shareAppStoreSubtitle:
     'پیوند App Store را بفرستید تا دیگران OpenRung را نصب کنند.',

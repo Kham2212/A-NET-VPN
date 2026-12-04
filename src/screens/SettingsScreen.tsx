@@ -1,7 +1,7 @@
 /**
  * Settings tab. Large title (it's a root tab now — no back arrow), then
- * sectioned panels: GENERAL (language, split tunneling, plus per-platform
- * sharing — Android offline APK, iOS App Store link) and DIAGNOSTICS
+ * sectioned panels: GENERAL (language, split tunneling, and iOS App Store
+ * sharing) and DIAGNOSTICS
  * (speed test link, debug console). The desktop client adds a TUN mode switch
  * where its host offers one, and a LOCAL PROXY section outside TUN mode.
  * Version and licenses live on the About tab. The language
@@ -29,11 +29,6 @@ import { SettingPanel } from '../components/SettingPanel';
 import { APP_UPDATE_URL, APP_VERSION, AppConfig } from '../config';
 import { languageOptions, useLanguage, useStrings } from '../i18n';
 import { edgePadding, layout, useTabSceneColumns } from '../layout';
-import {
-  apkShareErrorCode,
-  isApkShareAvailable,
-  shareInstalledApk,
-} from '../native/OpenRungApkShare';
 import { OpenRungDesktop } from '../native/OpenRungDesktop';
 import { useAppSelector } from '../state/store';
 import { monoFont, palette, tokens } from '../theme';
@@ -44,8 +39,8 @@ export interface SettingsScreenProps {
 }
 
 /**
- * iOS counterpart of Android's offline APK sharing: nothing to link natively — the App Store
- * link just goes to the system share sheet. Hidden until APP_STORE_URL is configured.
+ * The App Store link goes to the iOS system share sheet.
+ * Hidden until APP_STORE_URL is configured.
  */
 const isAppStoreShareAvailable =
   Platform.OS === 'ios' && AppConfig.APP_STORE_URL.length > 0;
@@ -65,16 +60,6 @@ export function SettingsScreen({
   );
   const update = useAppSelector(current => current.update);
   const splitTunnel = useAppSelector(current => current.splitTunnel);
-
-  const onShareApk = useCallback(() => {
-    shareInstalledApk(s.shareApkTitle).catch(error => {
-      const message =
-        apkShareErrorCode(error) === 'E_SPLIT_APK_INSTALL'
-          ? s.shareApkSplitInstallError
-          : s.shareApkErrorBody;
-      Alert.alert(s.shareApkErrorTitle, message);
-    });
-  }, [s]);
 
   const onOpenUpdate = useCallback(() => {
     // Pinned destination only — never a manifest-supplied URL (see APP_UPDATE_URL).
@@ -129,13 +114,6 @@ export function SettingsScreen({
               }
               onPress={onOpenSplitTunneling}
             />
-            {isApkShareAvailable ? (
-              <SettingPanel
-                title={s.shareApkTitle}
-                subtitle={s.shareApkSubtitle}
-                onPress={onShareApk}
-              />
-            ) : null}
             {isAppStoreShareAvailable ? (
               <SettingPanel
                 title={s.shareAppStoreTitle}

@@ -5,6 +5,7 @@ type AdResult = 'completed' | 'skipped' | 'unavailable';
 interface UnityBridge {
   initialize(gameId: string, testMode: boolean): Promise<boolean>;
   loadRewardedAd(placement: string): Promise<boolean>;
+  getRewardedStatus?(placement: string): Promise<string>;
   showRewardedResult(placement: string): Promise<AdResult>;
   setSessionDeadline(expiresAt: number): Promise<void>;
 }
@@ -37,7 +38,6 @@ export async function requestRewarded(
   onRequest: (deadline: number | null) => void,
   active: () => boolean,
   bridge = unityAds,
-  announce = false,
 ): Promise<AdResult | 'fallback'> {
   const deadline = Date.now() + 20_000;
   while (active() && Date.now() < deadline) {
@@ -58,13 +58,6 @@ export async function requestRewarded(
       return 'unavailable';
     }
     if (loaded && bridge && Date.now() < deadline) {
-      if (announce) {
-        onRequest(deadline);
-        await delay(400);
-        if (!active()) {
-          return 'unavailable';
-        }
-      }
       onRequest(null);
       const result = await bridge
         .showRewardedResult(ads.rewardedPlacementId)

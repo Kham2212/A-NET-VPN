@@ -60,3 +60,35 @@ test('grants partial credit on second-ad skip and full access on no-fill', async
     0,
   );
 });
+
+test('hides the countdown and shows an ad as soon as a pending native load completes', async () => {
+  jest.useFakeTimers();
+  let complete!: (value: boolean) => void;
+  const load = new Promise<boolean>(resolve => {
+    complete = resolve;
+  });
+  const bridge = {
+    loadRewardedAd: jest.fn().mockReturnValue(load),
+    initialize: jest.fn(),
+    showRewardedResult: jest.fn().mockResolvedValue('completed'),
+    setSessionDeadline: jest.fn(),
+  };
+  const countdown = jest.fn();
+  const result = requestRewarded(defaultAds, countdown, () => true, bridge);
+  await jest.advanceTimersByTimeAsync(200);
+  expect(countdown).toHaveBeenCalledWith(expect.any(Number));
+  complete(true);
+  await expect(result).resolves.toBe('completed');
+  expect(countdown).toHaveBeenLastCalledWith(null);
+  expect(countdown.mock.invocationCallOrder.at(-1)).toBeLessThan(
+    bridge.showRewardedResult.mock.invocationCallOrder[0],
+  );
+});
+
+test('missing Android bridge still follows the timeout fallback', async () => {
+  jest.useFakeTimers();
+  const countdown = jest.fn();
+  const result = requestRewarded(defaultAds, countdown, () => true);
+  await jest.advanceTimersByTimeAsync(20_000);
+  await expect(result).resolves.toBe('fallback');
+});

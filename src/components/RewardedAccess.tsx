@@ -147,6 +147,9 @@ export function UnlockAccessSheet({ access }: { access: Access }) {
                 <ActivityIndicator color="#64ACFF" />
                 <Text style={styles.timer}>{Math.min(20, remaining)}s</Text>
               </View>
+              {access.adStatus ? (
+                <Text style={styles.sub}>{access.adStatus}</Text>
+              ) : null}
               {progress.count > 1 && (
                 <Text style={styles.sub}>
                   Ad {progress.index} of {progress.count}

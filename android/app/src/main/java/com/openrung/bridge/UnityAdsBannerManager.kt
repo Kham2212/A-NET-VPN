@@ -13,9 +13,9 @@ import com.unity3d.services.banners.BannerErrorInfo
 import com.unity3d.services.banners.BannerView
 import com.unity3d.services.banners.UnityBannerSize
 
-class UnityAdsBannerManager : SimpleViewManager<UnityAdsBannerHost>() {
+internal class UnityAdsBannerManager(private val initialization: UnityAdsInitialization) : SimpleViewManager<UnityAdsBannerHost>() {
     override fun getName() = "UnityAdsBannerView"
-    override fun createViewInstance(context: ThemedReactContext) = UnityAdsBannerHost(context)
+    override fun createViewInstance(context: ThemedReactContext) = UnityAdsBannerHost(context, initialization)
 
     @ReactProp(name = "placementId")
     fun setPlacement(view: UnityAdsBannerHost, placementId: String?) = view.setPlacement(placementId)
@@ -29,13 +29,53 @@ class UnityAdsBannerManager : SimpleViewManager<UnityAdsBannerHost>() {
         mapOf("topBannerFill" to mapOf("registrationName" to "onBannerFill"))
 }
 
-class UnityAdsBannerHost(private val reactContext: ThemedReactContext) : FrameLayout(reactContext) {
+internal class UnityAdsBannerHost(
+    private val reactContext: ThemedReactContext,
+    private val initialization: UnityAdsInitialization,
+) : FrameLayout(reactContext) {
     private var banner: BannerView? = null
+    private var placement: String? = null
+    private var generation = 0
+    private var retries = 0
+    private val retry = Runnable { requestBanner() }
 
     fun setPlacement(placementId: String?) {
+        if (placement == placementId) return
+        placement = placementId
+        retries = 0
+        generation++
+        removeCallbacks(retry)
         clear()
-        if (placementId.isNullOrBlank()) return
-        val activity: Activity = reactContext.currentActivity ?: return
+        if (isAttachedToWindow) requestBanner()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        retries = 0
+        requestBanner()
+    }
+
+    override fun onDetachedFromWindow() {
+        generation++
+        removeCallbacks(retry)
+        clear()
+        super.onDetachedFromWindow()
+    }
+
+    private fun requestBanner() {
+        val id = placement?.takeIf { it.isNotBlank() } ?: return
+        val request = ++generation
+        initialization.whenReady { ok ->
+            if (ok && request == generation && isAttachedToWindow) loadBanner(id)
+        }
+    }
+
+    private fun loadBanner(placementId: String) {
+        val activity: Activity? = reactContext.currentActivity
+        if (activity == null || activity.isFinishing || activity.isDestroyed) {
+            scheduleRetry()
+            return
+        }
         val ad = BannerView(activity, placementId, UnityBannerSize(320, 50))
         banner = ad
         ad.visibility = View.INVISIBLE
@@ -54,10 +94,23 @@ class UnityAdsBannerHost(private val reactContext: ThemedReactContext) : FrameLa
     private fun postFill(view: BannerView, filled: Boolean) {
         reactContext.runOnUiQueueThread {
             if (view !== banner) return@runOnUiQueueThread
-            if (filled) view.visibility = View.VISIBLE else clear()
+            if (filled) {
+                view.visibility = View.VISIBLE
+            } else {
+                clear()
+                scheduleRetry()
+            }
             val surface = UIManagerHelper.getSurfaceId(this)
             UIManagerHelper.getEventDispatcherForReactTag(reactContext, id)
                 ?.dispatchEvent(BannerFillEvent(surface, id, filled))
+        }
+    }
+
+    private fun scheduleRetry() {
+        // Keep a failed slot collapsed and avoid a tight loop when inventory is unavailable.
+        if (retries < 2 && isAttachedToWindow && !placement.isNullOrBlank()) {
+            retries++
+            postDelayed(retry, 30_000L * retries)
         }
     }
 
@@ -68,7 +121,6 @@ class UnityAdsBannerHost(private val reactContext: ThemedReactContext) : FrameLa
         old.destroy()
     }
 }
-
 
 private class BannerFillEvent(surfaceId: Int, viewId: Int, private val filled: Boolean) :
     Event<BannerFillEvent>(surfaceId, viewId) {

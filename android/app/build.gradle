@@ -203,6 +203,8 @@ dependencies {
     implementation("com.facebook.react:react-android")
 
     implementation("com.unity3d.ads:unity-ads:4.12.5")
+    implementation("com.google.android.gms:play-services-ads-identifier:18.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     // The Android service links the generated libbox engine/host interfaces directly.
     // CI rebuilds the ignored release AAR; the isolated JNI vector runner supplies
@@ -213,7 +215,10 @@ dependencies {
     }
 
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    constraints {
+        // Preserve the VPN service's existing Coroutines Android minimum.
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    }
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
     if (hermesEnabled.toBoolean()) {

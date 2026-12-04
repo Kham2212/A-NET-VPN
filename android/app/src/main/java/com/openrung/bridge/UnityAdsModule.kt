@@ -4,6 +4,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.common.LifecycleState
 import com.openrung.vpn.AccessDeadline
 import com.unity3d.ads.IUnityAdsLoadListener
@@ -23,8 +24,10 @@ internal class UnityAdsModule(
     override fun getName() = "UnityAdsModule"
 
     @ReactMethod
-    fun initialize(gameId: String, testMode: Boolean, promise: Promise) = context.runOnUiQueueThread {
-        initialization.initialize(context.applicationContext, gameId, testMode) { promise.resolve(it) }
+    fun initialize(gameId: String, testMode: Boolean, promise: Promise) {
+        UiThreadUtil.runOnUiThread {
+            initialization.initialize(context.applicationContext, gameId, testMode) { promise.resolve(it) }
+        }
     }
 
     @ReactMethod

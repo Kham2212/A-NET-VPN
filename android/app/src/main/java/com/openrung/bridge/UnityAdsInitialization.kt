@@ -27,7 +27,8 @@ internal class UnityAdsInitialization(
     }
 
     fun initialize(context: Context, gameId: String, testMode: Boolean, callback: (Boolean) -> Unit) {
-        val requested = gameId to testMode
+        val cleanGameId = gameId.trim()
+        val requested = cleanGameId to testMode
         if (identity != null && identity != requested) {
             callback(false)
             return
@@ -44,6 +45,7 @@ internal class UnityAdsInitialization(
             main.post {
                 if (status != "INITIALIZING" || generation != attempt) return@post
                 status = result
+                // Clear the failed attempt so the next rewarded request can initialize again.
                 if (!ok) identity = null
                 val pending = waiters.toList()
                 waiters.clear()
@@ -51,13 +53,15 @@ internal class UnityAdsInitialization(
             }
         }
         try {
-            start(context.applicationContext, gameId, testMode, object : IUnityAdsInitializationListener {
+            start(context.applicationContext, cleanGameId, testMode, object : IUnityAdsInitializationListener {
                 override fun onInitializationComplete() = finish(true, "READY")
                 override fun onInitializationFailed(error: UnityAds.UnityAdsInitializationError, message: String) =
-                    finish(false, "INIT_FAILED: ${error.name}")
+                    finish(false, "INIT_FAILED: ${error.name} - $message")
             })
-        } catch (_: RuntimeException) {
-            finish(false, "INIT_FAILED")
+        } catch (error: RuntimeException) {
+            finish(false, "INIT_FAILED: ${error.javaClass.simpleName} - ${error.message.orEmpty()}")
+        } catch (error: LinkageError) {
+            finish(false, "INIT_FAILED: ${error.javaClass.simpleName} - ${error.message.orEmpty()}")
         }
     }
 }

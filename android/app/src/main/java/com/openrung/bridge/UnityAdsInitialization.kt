@@ -1,0 +1,63 @@
+package com.openrung.bridge
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import com.unity3d.ads.IUnityAdsInitializationListener
+import com.unity3d.ads.UnityAds
+
+/** Shared by the module and view manager. All state transitions run on the main thread. */
+internal class UnityAdsInitialization(
+    private val start: (Context, String, Boolean, IUnityAdsInitializationListener) -> Unit =
+        { context, id, testMode, listener -> UnityAds.initialize(context, id, testMode, listener) },
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private val waiters = mutableListOf<(Boolean) -> Unit>()
+    private var attempt = 0
+    private var identity: Pair<String, Boolean>? = null
+    var status = "NOT_INITIALIZED"
+        private set
+
+    fun whenReady(callback: (Boolean) -> Unit) {
+        when (status) {
+            "READY" -> callback(true)
+            "INITIALIZING", "NOT_INITIALIZED" -> waiters.add(callback)
+            else -> callback(false)
+        }
+    }
+
+    fun initialize(context: Context, gameId: String, testMode: Boolean, callback: (Boolean) -> Unit) {
+        val requested = gameId to testMode
+        if (identity != null && identity != requested) {
+            callback(false)
+            return
+        }
+        if (status == "READY" || status == "INITIALIZING") {
+            whenReady(callback)
+            return
+        }
+        identity = requested
+        status = "INITIALIZING"
+        val generation = ++attempt
+        waiters.add(callback)
+        fun finish(ok: Boolean, result: String) {
+            main.post {
+                if (status != "INITIALIZING" || generation != attempt) return@post
+                status = result
+                if (!ok) identity = null
+                val pending = waiters.toList()
+                waiters.clear()
+                pending.forEach { it(ok) }
+            }
+        }
+        try {
+            start(context.applicationContext, gameId, testMode, object : IUnityAdsInitializationListener {
+                override fun onInitializationComplete() = finish(true, "READY")
+                override fun onInitializationFailed(error: UnityAds.UnityAdsInitializationError, message: String) =
+                    finish(false, "INIT_FAILED: ${error.name}")
+            })
+        } catch (_: RuntimeException) {
+            finish(false, "INIT_FAILED")
+        }
+    }
+}

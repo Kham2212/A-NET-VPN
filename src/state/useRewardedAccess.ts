@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getRemoteConfig,
@@ -32,6 +32,7 @@ export function useRewardedAccess(
 ) {
   const { ads, maintenance } = useRemoteConfig();
   const { enabled, unityGameId, testMode, rewardedPlacementId } = ads;
+  const [adStatus, setAdStatus] = useState('');
   const [readyKey, setReadyKey] = useState('');
   const [expiresAt, setExpiresAt] = useState(deadline);
   const [now, setNow] = useState(Date.now);
@@ -46,7 +47,7 @@ export function useRewardedAccess(
   const cancelled = useRef(false);
   const mounted = useRef(true);
   const expirySent = useRef(0);
-  const adsEnabled = enabled && unityAds != null;
+  const adsEnabled = enabled && Platform.OS === 'android';
   const key = JSON.stringify([unityGameId, testMode]);
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export function useRewardedAccess(
   }, [adsEnabled, unityGameId, testMode, key, rewardedPlacementId]);
 
   useEffect(() => {
-    if (!unityAds) {
+    if (Platform.OS !== 'android') {
       return;
     }
     let active = true;
@@ -121,9 +122,39 @@ export function useRewardedAccess(
     };
   }, [adsEnabled, isConnected, progress, disconnect]);
 
+  const requesting = progress?.deadline != null;
+  useEffect(() => {
+    if (!requesting) return;
+    const getStatus = unityAds?.getRewardedStatus;
+    if (!getStatus) {
+      setAdStatus(unityAds ? 'STATUS_UNAVAILABLE' : 'MODULE_NULL');
+      return;
+    }
+    let active = true;
+    let pending = false;
+    const update = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const status = await unityAds?.getRewardedStatus?.(rewardedPlacementId);
+        if (active) setAdStatus(status ?? 'STATUS_UNAVAILABLE');
+      } catch {
+        if (active) setAdStatus('STATUS_UNAVAILABLE');
+      } finally {
+        pending = false;
+      }
+    };
+    update();
+    const timer = setInterval(update, 250);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [requesting, rewardedPlacementId]);
+
   const requestConnect = useCallback<Connect>(
     async (country, relayId) => {
-      if (!unityAds) {
+      if (Platform.OS !== 'android') {
         await connect(country, relayId);
         return;
       }
@@ -139,7 +170,7 @@ export function useRewardedAccess(
         return;
       }
       if (deadline > Date.now()) {
-        await unityAds.setSessionDeadline(deadline).catch(() => {});
+        await unityAds?.setSessionDeadline(deadline).catch(() => {});
         await connect(country, relayId);
       } else {
         targetRef.current = { country, relayId };
@@ -160,11 +191,7 @@ export function useRewardedAccess(
 
   const earn = async (count: number, extension = false) => {
     const bridge = unityAds;
-    if (
-      !bridge ||
-      running.current ||
-      (!extension && targetRef.current == null)
-    ) {
+    if (running.current || (!extension && targetRef.current == null)) {
       return;
     }
     const selected = extension ? null : targetRef.current;
@@ -177,11 +204,17 @@ export function useRewardedAccess(
     const active = () => mayUseAds() && !cancelled.current;
     try {
       // The preload normally initialized Unity already. Retry initialization if it failed.
-      bridge.initialize(unityGameId, testMode).catch(() => {});
+      bridge
+        ?.initialize(unityGameId, testMode)
+        .then(ok => {
+          if (ok && mayUseAds()) setReadyKey(key);
+        })
+        .catch(() => {});
       const minutes = await earnMinutes(ads, count, index => {
         if (!active()) {
           return Promise.resolve('unavailable');
         }
+        setAdStatus(bridge ? '' : 'MODULE_NULL');
         setProgress({ index, count, deadline: null });
         return requestRewarded(
           ads,
@@ -192,7 +225,6 @@ export function useRewardedAccess(
           },
           active,
           bridge,
-          count > 1,
         );
       });
       if (minutes > 0 && mayUseAds()) {
@@ -200,7 +232,7 @@ export function useRewardedAccess(
         deadline = Math.max(Date.now(), deadline) + minutes * 60_000;
         setExpiresAt(deadline);
         setNow(Date.now());
-        await bridge.setSessionDeadline(deadline).catch(() => {});
+        await bridge?.setSessionDeadline(deadline).catch(() => {});
         // Don't make VPN availability depend on disk writes.
         AsyncStorage.setItem(storageKey, String(deadline)).catch(() => {});
         if (selected != null) {
@@ -215,13 +247,14 @@ export function useRewardedAccess(
         setProgress(null);
       }
       if (mayUseAds()) {
-        bridge.loadRewardedAd(rewardedPlacementId).catch(() => {});
+        bridge?.loadRewardedAd(rewardedPlacementId).catch(() => {});
       }
     }
   };
 
   return {
     adsEnabled,
+    adStatus,
     bannerPlacement:
       adsEnabled && !maintenance && readyKey === key
         ? ads.bannerPlacementId

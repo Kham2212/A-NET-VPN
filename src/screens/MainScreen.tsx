@@ -1,26 +1,7 @@
-/**
- * Home screen. The exit-node map IS the screen by default: it fills the
- * entire viewport (running underneath the translucent tab bar) and stays
- * pannable/zoomable, while an edge vignette keeps only the center crisp and
- * dissolves the map into the app background towards every edge. The chrome
- * floats on top:
- *
- *  - header: OpenRung wordmark (with a blinking terminal cursor) on the left,
- *    the relay-directory status chip on the right, and the localized slogan on
- *    its own line beneath them;
- *  - view toggle: a MAP/LIST segmented pill under the header switches the
- *    directory presentation (persisted, store.homeViewMode). In list mode a
- *    scrollable relay list fills the middle; the map stays mounted beneath it
- *    so toggling back keeps the camera position;
- *  - bottom stack: the glass connect card, country selector and recents,
- *    anchored above the tab bar.
- *
- * All overlay containers use pointerEvents="box-none" so map gestures pass
- * through everywhere except the actual controls.
- */
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Animated,
+  PanResponder,
+  Pressable,
   Linking,
   ScrollView,
   StyleSheet,
@@ -38,7 +19,6 @@ import {
 } from '../components/RewardedAccess';
 import { useRewardedAccess } from '../state/useRewardedAccess';
 import { ConnectCard } from '../components/ConnectCard';
-import { EdgeFade } from '../components/EdgeFade';
 import { ExitNodeMap } from '../components/ExitNodeMap';
 import { MapStatusChip } from '../components/MapStatusChip';
 import { RecentsSection } from '../components/RecentsSection';
@@ -70,43 +50,7 @@ import {
 } from '../state/store';
 import { dismissUpdateBanner, dismissUpdateNotice } from '../state/updateCheck';
 import { useVpnActions } from '../state/useVpnState';
-import { monoFont, palette, tokens } from '../theme';
-
-/** Terminal-prompt wordmark: "OpenRung" + blinking block cursor. */
-function Wordmark(): React.JSX.Element {
-  const s = useStrings();
-  const blink = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(560),
-        Animated.timing(blink, {
-          toValue: 0,
-          duration: 60,
-          useNativeDriver: true,
-        }),
-        Animated.delay(560),
-        Animated.timing(blink, {
-          toValue: 1,
-          duration: 60,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [blink]);
-
-  return (
-    <View style={styles.wordmarkRow}>
-      <Text style={styles.wordmark}>{s.appName}</Text>
-      <Animated.Text style={[styles.cursor, { opacity: blink }]}>
-        ▍
-      </Animated.Text>
-    </View>
-  );
-}
+import { vpnColors, tokens } from '../theme';
 
 /**
  * Everything the home screen renders EXCEPT `native.logLines`: log lines change far more often
@@ -136,6 +80,21 @@ export function MainScreen(): React.JSX.Element {
   const wide = useWideLayout();
   const frame = useSafeAreaFrame();
   const s = useStrings();
+  const [expanded, setExpanded] = useState(false);
+  const sheetGesture = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gesture) =>
+          Math.abs(gesture.dy) > 8 &&
+          Math.abs(gesture.dy) > Math.abs(gesture.dx),
+        onPanResponderRelease: (_, gesture) => {
+          if (Math.abs(gesture.dy) > 20) {
+            setExpanded(gesture.dy < 0);
+          }
+        },
+      }),
+    [],
+  );
   const { languageTag } = useLanguage();
   const { disconnect, prepareAndConnect } = useVpnActions();
   const {
@@ -270,7 +229,9 @@ export function MainScreen(): React.JSX.Element {
   const header = (
     <>
       <View style={styles.header} pointerEvents="box-none">
-        <Wordmark />
+        <Text accessibilityRole="header" style={styles.wordmark}>
+          A NET
+        </Text>
         <MapStatusChip
           directoryStatus={directoryStatus}
           relayCount={relayCount}
@@ -278,7 +239,6 @@ export function MainScreen(): React.JSX.Element {
           style={styles.headerChip}
         />
       </View>
-      <Text style={styles.slogan}>{s.homeSlogan}</Text>
     </>
   );
 
@@ -329,6 +289,7 @@ export function MainScreen(): React.JSX.Element {
     <ConnectCard
       status={status}
       relayName={relayName}
+      relayLocation={relayLabel}
       relayCountryCode={relayCountryCode}
       connectedAtMs={connectedAtMs}
       errorText={errorText}
@@ -381,7 +342,6 @@ export function MainScreen(): React.JSX.Element {
       <View style={styles.root}>
         <View style={[styles.mapArea, { left: insets.left + panelWidth }]}>
           {map}
-          <EdgeFade />
         </View>
         <View
           style={[
@@ -412,60 +372,73 @@ export function MainScreen(): React.JSX.Element {
     );
   }
 
+  const availableHeight = Math.max(
+    0,
+    frame.height - insets.top - insets.bottom,
+  );
+  const mapHeight = Math.round(
+    availableHeight * (expanded && !isListMode ? 0.23 : 0.46),
+  );
   return (
-    <View style={styles.root}>
-      <View
-        style={StyleSheet.absoluteFill}
-        // Hidden from assistive tech while the list covers it (iOS / Android).
-        accessibilityElementsHidden={isListMode}
-        importantForAccessibility={isListMode ? 'no-hide-descendants' : 'auto'}
-      >
-        {map}
+    <View style={[styles.root, { paddingBottom: insets.bottom }]}>
+      <View style={[styles.mapPane, { height: insets.top + mapHeight }]}>
+        <View
+          style={StyleSheet.absoluteFill}
+          accessibilityElementsHidden={isListMode}
+          importantForAccessibility={
+            isListMode ? 'no-hide-descendants' : 'auto'
+          }
+        >
+          {map}
+        </View>
+        <View
+          style={[
+            styles.mapOverlay,
+            {
+              paddingTop: insets.top + 10,
+              paddingLeft: insets.left + 18,
+              paddingRight: insets.right + 18,
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          {header}
+          <ViewModeToggle
+            mode={homeViewMode}
+            onChange={setHomeViewMode}
+            style={styles.viewToggle}
+          />
+          {isListMode && relayList(styles.list)}
+        </View>
       </View>
-      <EdgeFade />
-
       <View
         style={[
-          styles.overlay,
+          styles.sheet,
           {
-            // Insets include the tab bar (bottom, or a side rail on iPhone Duo / landscape).
-            paddingTop: insets.top + 14,
-            paddingBottom: insets.bottom + 14,
             paddingLeft: insets.left + tokens.edge,
             paddingRight: insets.right + tokens.edge,
           },
         ]}
-        pointerEvents="box-none"
       >
-        {header}
-        {banner}
-
-        <ViewModeToggle
-          mode={homeViewMode}
-          onChange={setHomeViewMode}
-          style={styles.viewToggle}
-        />
-
-        {isListMode ? (
-          relayList([styles.list, layout.column])
-        ) : (
-          <View style={styles.spacer} pointerEvents="none" />
-        )}
-
+        <View {...sheetGesture.panHandlers}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              expanded ? 'Collapse VPN panel' : 'Expand VPN panel'
+            }
+            accessibilityState={{ expanded }}
+            onPress={() => setExpanded(value => !value)}
+            style={styles.handleTarget}
+          >
+            <View style={styles.handle} />
+          </Pressable>
+        </View>
         <ScrollView
-          style={[
-            layout.column,
-            styles.bottomScroll,
-            {
-              maxHeight: Math.max(
-                180,
-                frame.height - insets.top - insets.bottom - 150,
-              ),
-            },
-          ]}
+          style={layout.column}
           contentContainerStyle={styles.bottomStack}
           nestedScrollEnabled
         >
+          {banner}
           {connectCard}
           {accessTimer}
           {serverSelector}
@@ -479,94 +452,48 @@ export function MainScreen(): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: palette.screen,
-  },
-  mapArea: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-  },
+  root: { flex: 1, backgroundColor: vpnColors.canvas },
+  mapPane: { backgroundColor: vpnColors.canvas },
+  mapOverlay: { ...StyleSheet.absoluteFill, paddingBottom: 8 },
+  mapArea: { ...StyleSheet.absoluteFill },
   sidePanel: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     paddingHorizontal: 24,
-    backgroundColor: palette.screen,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: tokens.glassBorder,
+    backgroundColor: vpnColors.sheet,
+    borderRightWidth: 1,
+    borderRightColor: vpnColors.border,
   },
-  sidePanelScroll: {
-    marginTop: 24,
-  },
-  sidePanelControls: {
-    gap: 16,
-  },
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
+  sidePanelScroll: { marginTop: 16 },
+  sidePanelControls: { gap: 16 },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
-  headerChip: {
-    marginTop: 4,
-    maxWidth: 180,
-  },
-  wordmarkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
+  headerChip: { maxWidth: 180 },
   wordmark: {
-    color: palette.terminalGreen,
-    fontFamily: monoFont,
-    fontWeight: 'bold',
-    fontSize: 26,
-    letterSpacing: 0.5,
-    textShadowColor: tokens.glowSoft,
-    textShadowRadius: 12,
+    color: vpnColors.text,
+    fontWeight: '800',
+    fontSize: 23,
+    letterSpacing: 1.4,
   },
-  cursor: {
-    color: palette.terminalGreen,
-    fontFamily: monoFont,
-    fontSize: 24,
-    marginLeft: 2,
-  },
-  // Spans the screen under the header row: the longer translations need the whole width,
-  // and wrap onto a second line where even that is not enough.
-  slogan: {
-    marginTop: 4,
-    color: palette.dimText,
-    fontFamily: monoFont,
-    fontSize: 11,
-    lineHeight: 16,
-    letterSpacing: 0.3,
-  },
-  updateBanner: {
-    marginTop: 14,
-  },
-  viewToggle: {
-    marginTop: 14,
-  },
-  spacer: {
+  updateBanner: { marginVertical: 8 },
+  viewToggle: { marginTop: 8 },
+  list: { flex: 1, marginTop: 6 },
+  sheet: {
     flex: 1,
+    marginTop: -12,
+    backgroundColor: vpnColors.sheet,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    borderColor: vpnColors.border,
+    overflow: 'hidden',
   },
-  list: {
-    flex: 1,
-    marginVertical: 14,
-  },
-  bottomScroll: {
-    flexGrow: 0,
-  },
-  bottomStack: {
-    gap: 14,
-  },
+  handleTarget: { alignItems: 'center', justifyContent: 'center', height: 30 },
+  handle: { width: 38, height: 4, borderRadius: 2, backgroundColor: '#58657A' },
+  bottomStack: { gap: 16, paddingBottom: 16 },
 });

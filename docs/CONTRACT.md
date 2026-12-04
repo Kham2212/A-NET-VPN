@@ -455,7 +455,23 @@ The Settings speed test row opens `config.SPEED_TEST_URL` in the system browser
 through `Linking.openURL`. It is enabled only while connected, so the page
 measures the tunnel; the app neither reads nor reports the result.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d4c18f420a31f44075e815a67ed7192b81872d9895bad1bb7798fcff9eb521aa -->
+
 ## 5. UI fidelity
+
+The A NET dashboard, relay picker, and its navigation use the navy palette in
+`vpnColors`. On phones, the map and controls share the viewport with an
+expandable bottom sheet. The four tabs are VPN, Stats, Settings, and About;
+About links to the bundled license screens. The map still uses the same
+MapLibre vector tiles and country-tap callback, with a world overview and green
+rings for the connected relay when its location is known.
+
+The following describes the original Compose reference, which still informs
+the terminal-styled screens.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Terminal-green-on-black, ALL text monospace. Palette (from MainActivity.kt):
 screen `#030604`, panel `#07110B`, border dim green `#294F35`, terminal green

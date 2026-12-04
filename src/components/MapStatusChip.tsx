@@ -7,11 +7,18 @@
  * 6dp-rounded, 80%-alpha panel background, 10x6dp padding, 12sp mono.
  */
 import React from 'react';
-import { Pressable, StyleSheet, StyleProp, Text, View, ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  StyleProp,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
 
 import { useStrings } from '../i18n';
 import type { DirectoryStatus } from '../model/exitNode';
-import { monoFont, palette } from '../theme';
+import { vpnColors, palette } from '../theme';
 import { StatusDot } from './StatusDot';
 
 export interface MapStatusChipProps {
@@ -36,10 +43,10 @@ export const MapStatusChip = React.memo(function MapStatusChipComponent({
   const text = isLoading
     ? s.mapLoading
     : isFailed
-      ? s.mapFailed
-      : isEmptyLoaded
-        ? s.mapNoNodes
-        : s.mapRelaysOnline(relayCount);
+    ? s.mapFailed
+    : isEmptyLoaded
+    ? s.mapNoNodes
+    : s.mapRelaysOnline(relayCount);
   const canRetry = isFailed || isEmptyLoaded;
 
   const label = (
@@ -51,7 +58,11 @@ export const MapStatusChip = React.memo(function MapStatusChipComponent({
 
   if (canRetry) {
     return (
-      <Pressable onPress={onRetry} style={[styles.chip, style]} accessibilityRole="button">
+      <Pressable
+        onPress={onRetry}
+        style={[styles.chip, style]}
+        accessibilityRole="button"
+      >
         {label}
       </Pressable>
     );
@@ -61,8 +72,8 @@ export const MapStatusChip = React.memo(function MapStatusChipComponent({
 
 const styles = StyleSheet.create({
   chip: {
-    borderRadius: 6,
-    backgroundColor: palette.chipBackground,
+    borderRadius: 16,
+    backgroundColor: vpnColors.sheet,
     paddingHorizontal: 10,
     paddingVertical: 6,
     alignSelf: 'flex-start',
@@ -72,8 +83,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   text: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.muted,
     fontSize: 12,
     // The messages without a dot are long; let them wrap inside the chip's max width.
     flexShrink: 1,

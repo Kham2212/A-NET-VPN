@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStrings } from '../i18n';
 import type { DirectoryStatus, ExitNodeRegion } from '../model/exitNode';
-import { monoFont, palette, tokens } from '../theme';
+import { vpnColors } from '../theme';
 import { countryFlag } from './countryFlag';
 
 interface Country {
@@ -176,7 +176,7 @@ export function ServerSelector({
             </Text>
           </View>
           {selected ? <Text style={styles.check}>✓</Text> : null}
-          {modal ? (
+          {!selected || modal ? (
             <Text style={styles.chevron}>
               {expanded === country.code ? '⌄' : '›'}
             </Text>
@@ -242,7 +242,9 @@ export function ServerSelector({
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Text style={styles.heading}>{s.serverSection}</Text>
+        <Text style={styles.heading}>
+          {s.serverSection === 'Servers' ? 'Quick Access' : s.serverSection}
+        </Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => setVisible(true)}
@@ -251,17 +253,11 @@ export function ServerSelector({
           <Text style={styles.link}>{s.serverAllCountries} ›</Text>
         </Pressable>
       </View>
-      <ScrollView
-        style={styles.preview}
-        nestedScrollEnabled
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.rows}>
-          {autoRow}
-          {countries.slice(0, 3).map(country => countryRow(country, false))}
-          {emptyState}
-        </View>
-      </ScrollView>
+      <View style={styles.rows}>
+        {autoRow}
+        {countries.slice(0, 3).map(country => countryRow(country, false))}
+        {emptyState}
+      </View>
       <Modal visible={visible} animationType="slide" onRequestClose={close}>
         <View
           style={[
@@ -284,7 +280,7 @@ export function ServerSelector({
             value={query}
             onChangeText={setQuery}
             placeholder={s.serverSearch}
-            placeholderTextColor={palette.dimText}
+            placeholderTextColor={vpnColors.muted}
             accessibilityLabel={s.serverSearch}
             style={styles.search}
             autoCorrect={false}
@@ -315,13 +311,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   heading: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontWeight: 'bold',
     fontSize: 16,
   },
-  link: { color: palette.terminalGreen, fontFamily: monoFont, fontSize: 12 },
-  preview: { maxHeight: 190 },
+  link: { color: '#9AAAFF', fontSize: 12 },
   rows: { gap: 8 },
   row: {
     minHeight: 66,
@@ -359,23 +353,21 @@ const styles = StyleSheet.create({
   flag: { fontSize: 25 },
   rowText: { flex: 1 },
   title: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontWeight: 'bold',
     fontSize: 14,
   },
   subtitle: {
     color: '#9AA9B9',
-    fontFamily: monoFont,
     fontSize: 11,
     marginTop: 4,
   },
   chevron: { color: '#91A2B5', fontSize: 23 },
-  check: { color: palette.terminalGreen, fontSize: 18, fontWeight: 'bold' },
+  check: { color: vpnColors.green, fontSize: 18, fontWeight: 'bold' },
   empty: { padding: 12 },
   modal: {
     flex: 1,
-    backgroundColor: palette.screen,
+    backgroundColor: vpnColors.canvas,
     paddingHorizontal: 20,
     gap: 14,
   },
@@ -385,21 +377,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   modalTitle: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontWeight: 'bold',
     fontSize: 20,
   },
-  close: { color: palette.bodyText, fontSize: 30 },
+  close: { color: vpnColors.text, fontSize: 30 },
   search: {
     borderWidth: 1,
-    borderColor: tokens.glassBorder,
-    backgroundColor: tokens.glass,
+    borderColor: vpnColors.border,
+    backgroundColor: vpnColors.sheet,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontSize: 14,
   },
   modalRows: { gap: 8, paddingBottom: 16 },
@@ -418,14 +408,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   childText: {
-    color: palette.bodyText,
-    fontFamily: monoFont,
+    color: vpnColors.text,
     fontSize: 12,
     flexShrink: 1,
   },
   emptyText: {
-    color: palette.dimText,
-    fontFamily: monoFont,
+    color: vpnColors.muted,
     textAlign: 'center',
     padding: 20,
   },

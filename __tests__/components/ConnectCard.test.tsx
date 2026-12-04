@@ -46,7 +46,7 @@ describe('ConnectCard', () => {
   it('labels the connection state and quick connect action', async () => {
     const disconnected = await renderTexts({ status: 'disconnected', relayName: null, isConnected: false });
     expect(disconnected).toContain('UNPROTECTED');
-    expect(disconnected).toContain('QUICK CONNECT');
+    expect(disconnected).toContain('Quick Connect');
     expect(await renderTexts()).toContain('PROTECTED');
   });
 

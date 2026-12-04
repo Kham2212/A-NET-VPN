@@ -317,22 +317,19 @@ describe('SettingsScreen speed test link', () => {
 });
 
 describe('AboutScreen links', () => {
-  it('opens the privacy policy from the About tab', async () => {
-    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  it('keeps the licenses route and omits the former links', async () => {
+    const onOpenLicenses = jest.fn();
     let tree: ReactTestRenderer.ReactTestRenderer | undefined;
     await ReactTestRenderer.act(async () => {
-      tree = ReactTestRenderer.create(
-        <AboutScreen onOpenLicenses={jest.fn()} />,
-      );
+      tree = ReactTestRenderer.create(<AboutScreen onOpenLicenses={onOpenLicenses} />);
     });
-
+    expect(tree!.root.findAllByType(Text).map(text => text.props.children)).toContain('A NET');
+    expect(findButton(tree!, 'Privacy policy')).toBeUndefined();
+    expect(findButton(tree!, 'Donate')).toBeUndefined();
     await ReactTestRenderer.act(async () => {
-      findButton(tree!, 'Privacy policy').props.onPress();
-      await Promise.resolve();
+      findButton(tree!, 'Open-source licenses').props.onPress();
     });
-
-    expect(openURL).toHaveBeenCalledWith('https://www.openrung.org/privacy');
-    openURL.mockRestore();
+    expect(onOpenLicenses).toHaveBeenCalledTimes(1);
     await unmount(tree!);
   });
 });

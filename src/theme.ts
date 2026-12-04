@@ -95,3 +95,15 @@ export function statusDotColor(status: ConnectionStatus): string {
       return palette.dimText;
   }
 }
+
+/** Presentation palette for the VPN dashboard and its navigation. */
+export const vpnColors = {
+  canvas: '#0B1220',
+  land: '#152036',
+  sheet: '#141B29',
+  border: '#1F293D',
+  blue: '#3E5FFF',
+  green: '#00D26A',
+  text: '#F5F7FF',
+  muted: '#AAB5C8',
+} as const;

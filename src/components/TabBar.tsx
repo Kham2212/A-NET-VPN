@@ -1,24 +1,19 @@
-/**
- * Bottom tab bar: Home / Settings / About. Dark translucent glass with a
- * hairline top border, so the full-screen map stays faintly visible beneath
- * it on the home tab. The active tab gets the terminal-green tint plus a thin
- * glowing indicator segment along the top edge — a HUD accent rather than a
- * Material pill, to match the terminal theme.
- *
- * In the wide layout (desktop windows, tablets) the same tabs run down a
- * navigation rail on the left edge instead, with the indicator along the
- * item's outer edge.
- */
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStrings } from '../i18n';
 import { useWideLayout } from '../layout';
-import { monoFont, palette, tokens } from '../theme';
-import { HomeIcon, InfoIcon, SlidersIcon, type IconProps } from './Icons';
+import { vpnColors, tokens } from '../theme';
+import {
+  ShieldIcon,
+  StatsIcon,
+  InfoIcon,
+  SlidersIcon,
+  type IconProps,
+} from './Icons';
 
-export type AppTab = 'home' | 'settings' | 'about';
+export type AppTab = 'home' | 'stats' | 'settings' | 'about';
 
 export interface TabBarProps {
   active: AppTab;
@@ -32,9 +27,10 @@ interface TabSpec {
 }
 
 const TABS: TabSpec[] = [
-  { tab: 'home', Icon: HomeIcon, label: s => s.tabHome },
+  { tab: 'home', Icon: ShieldIcon, label: () => 'VPN' },
+  { tab: 'stats', Icon: StatsIcon, label: () => 'Stats' },
   { tab: 'settings', Icon: SlidersIcon, label: s => s.tabSettings },
-  { tab: 'about', Icon: InfoIcon, label: s => s.tabAbout },
+  { tab: 'about', Icon: InfoIcon, label: () => 'About' },
 ];
 
 export function TabBar({ active, onSelect }: TabBarProps): React.JSX.Element {
@@ -68,13 +64,17 @@ export function TabBar({ active, onSelect }: TabBarProps): React.JSX.Element {
             // `hovered` is react-native-web's (desktop pointer); native never sets it.
             style={state => [
               rail ? styles.railItem : styles.item,
-              (state as { hovered?: boolean }).hovered && !isActive && styles.itemHovered,
+              (state as { hovered?: boolean }).hovered &&
+                !isActive &&
+                styles.itemHovered,
             ]}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={label(s)}
           >
-            {isActive ? <View style={rail ? styles.railIndicator : styles.indicator} /> : null}
+            {isActive ? (
+              <View style={rail ? styles.railIndicator : styles.indicator} />
+            ) : null}
             <TabContent Icon={Icon} label={label(s)} isActive={isActive} />
           </Pressable>
         );
@@ -92,7 +92,7 @@ function TabContent({
   label: string;
   isActive: boolean;
 }): React.JSX.Element {
-  const tint = isActive ? palette.terminalGreen : palette.dimText;
+  const tint = isActive ? vpnColors.blue : vpnColors.muted;
   return (
     <>
       <Icon color={tint} size={22} />
@@ -113,9 +113,9 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     flexDirection: 'row',
-    backgroundColor: tokens.glassDense,
+    backgroundColor: vpnColors.canvas,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: tokens.glassBorder,
+    borderTopColor: vpnColors.border,
   },
   rail: {
     position: 'absolute',
@@ -123,9 +123,9 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     gap: 4,
-    backgroundColor: tokens.glassDense,
+    backgroundColor: vpnColors.canvas,
     borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: tokens.glassBorder,
+    borderRightColor: vpnColors.border,
   },
   item: {
     flex: 1,
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   itemHovered: {
-    backgroundColor: 'rgba(101, 245, 138, 0.06)',
+    backgroundColor: vpnColors.land,
   },
   indicator: {
     position: 'absolute',
@@ -150,8 +150,8 @@ const styles = StyleSheet.create({
     width: 32,
     height: 2,
     borderRadius: 1,
-    backgroundColor: palette.terminalGreen,
-    shadowColor: tokens.glow,
+    backgroundColor: vpnColors.blue,
+    shadowColor: vpnColors.blue,
     shadowOpacity: 1,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },
@@ -162,21 +162,19 @@ const styles = StyleSheet.create({
     width: 2,
     height: 32,
     borderRadius: 1,
-    backgroundColor: palette.terminalGreen,
-    shadowColor: tokens.glow,
+    backgroundColor: vpnColors.blue,
+    shadowColor: vpnColors.blue,
     shadowOpacity: 1,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },
   },
   label: {
-    fontFamily: monoFont,
     fontSize: 10,
     letterSpacing: 1.2,
-    textTransform: 'uppercase',
   },
   labelActive: {
     fontWeight: 'bold',
-    textShadowColor: tokens.glowSoft,
+    textShadowColor: vpnColors.blue,
     textShadowRadius: 8,
   },
 });
